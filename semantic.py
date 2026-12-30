@@ -242,9 +242,69 @@ def analyze(toks, symbols_ok=True):
 
     def parse_mul():
         left_t, left_tok = parse_pow()
+        def eval_const(start_i, end_i):
+            p_i = start_i
+            def ec_add():
+                v = ec_mul()
+                while p_i < end_i and toks[p_i]["term"] in ("+:", "-:"):
+                    op_t = toks[p_i]["term"]; nonlocal_inc()
+                    r = ec_mul()
+                    if v is None or r is None: v = None
+                    else: v = v + r if op_t == "+:" else v - r
+                return v
+            def nonlocal_inc():
+                nonlocal p_i
+                p_i += 1
+            def ec_mul():
+                v = ec_pow()
+                while p_i < end_i and toks[p_i]["term"] in ("*:", "/:", "%:"):
+                    op_t = toks[p_i]["term"]; nonlocal_inc()
+                    r = ec_pow()
+                    if v is None or r is None or (op_t in ("/:", "%:") and r == 0): v = None
+                    elif op_t == "*:": v = v * r
+                    elif op_t == "/:": v = v // r if (type(v) is int and type(r) is int) else v / r
+                    else: v = v % r
+                return v
+            def ec_pow():
+                v = ec_unary()
+                if p_i < end_i and toks[p_i]["term"] == "^:":
+                    nonlocal_inc()
+                    r = ec_pow()
+                    if v is None or r is None or abs(r) > 64 or abs(v) > 10**6: return None
+                    return v ** r
+                return v
+            def ec_unary():
+                if p_i < end_i and toks[p_i]["term"] == "-":
+                    nonlocal_inc()
+                    v = ec_unary()
+                    return -v if v is not None else None
+                if p_i >= end_i: return None
+                tk = toks[p_i]
+                if tk["term"] == "NUM": nonlocal_inc(); return int(tk["lexeme"])
+                if tk["term"] == "REAL": nonlocal_inc(); return float(tk["lexeme"])
+                if tk["term"] == "[":
+                    nonlocal_inc()
+                    v = ec_add()
+                    if p_i < end_i and toks[p_i]["term"] == "]": nonlocal_inc()
+                    return v
+                return None
+            try:
+                res_v = ec_add()
+                return res_v if p_i == end_i else None
+            except Exception:
+                return None
+
         while cur()["term"] in ("*:", "/:", "%:"):
             op = eat()
+            rhs_start = pos
             right_t, _ = parse_pow()
+            if op["term"] in ("/:", "%:") and left_t in NUMERIC and right_t in NUMERIC:
+                rhs_val = eval_const(rhs_start, pos)
+                if rhs_val is not None and rhs_val == 0:
+                    err(op, "Division by zero" if op["term"] == "/:" else "Modulo by zero")
+                    log(op, op["lexeme"], "error", False)
+                    left_t = None
+                    continue
             check_counts["ops"] += 1
             if left_t is None or right_t is None:
                 left_t = None
@@ -449,8 +509,9 @@ def analyze(toks, symbols_ok=True):
             y = parse_stmt()
             if y:
                 always_yields = True
-                terminated = True
-            elif prev_term in ("skip", "ruko") or (prev_term == "ID" and stmt_tok["lexeme"] == "halt"):
+                if in_function is not None:
+                    terminated = True
+            elif (prev_term in ("skip", "ruko") and loop_depth > 0) or (prev_term == "ID" and stmt_tok["lexeme"] == "halt"):
                 terminated = True
         if cur()["term"] == "khatam":
             eat("khatam")

@@ -123,8 +123,17 @@ def symbols(toks):
         elif lx[i] == "genesis":
             add(i, "Main function", "vacuum", glob)
     loop_stack, pending_loop, do_end = [], None, False
+    pending_decls, pending_decl_line = [], None
+    def flush_decls():
+        nonlocal pending_decl_line
+        for n_idx, d_kind, d_typ, d_tb in pending_decls:
+            add(n_idx, d_kind, d_typ, d_tb)
+        pending_decls.clear()
+        pending_decl_line = None
     for i, t in enumerate(toks):
         w = lx[i]
+        if pending_decls and (w == "~" or t["line"] != pending_decl_line):
+            flush_decls()
         if w in ("jabtak", "karo", "cycle"):
             if w == "jabtak" and do_end:
                 do_end = False
@@ -148,7 +157,11 @@ def symbols(toks):
             while j < len(toks) and (toks[j]["term"] == "ID" or lx[j] == ","):
                 if lx[j] != ",": names.append(j)
                 j += 1
-            for n in names: add(n, "Constant" if w == "inert" else "Variable", type_at(j + 1), scopes[-1])
+            d_kind, d_typ = ("Constant" if w == "inert" else "Variable"), type_at(j + 1)
+            for n in names:
+                declared.add(n)
+                pending_decls.append((n, d_kind, d_typ, scopes[-1]))
+            pending_decl_line = t["line"]
         elif w == "formula" and i + 1 < len(toks):
             pending, j = mk(f"function {lx[i + 1]}", "function"), i + 3
             while j < len(toks) and lx[j] != "]":
@@ -179,6 +192,7 @@ def symbols(toks):
                     elif rec["type"] != "vacuum" and is_stmt_call:
                         errors.append(("Semantic", t["line"], t["col"], f"Return value of formula '{w}' ({rec['type']}) is unused"))
             elif w not in builtins: errors.append(("Semantic", t["line"], t["col"], f"'{w}' is not declared"))
+    flush_decls()
     dead = {t["name"] for t in tables if t["kind"] == "block" and not t["entries"]}
     parent = {t["name"]: t["parent"] for t in tables}
     out = [t for t in tables if t["name"] not in dead]
@@ -720,7 +734,19 @@ def recover(toks, errors, sym_errs, lexical_spans=None):
     broken = bad | lexed_lines
     unrep = unrepaired | lexed_lines
     names = {t["lexeme"] for t in toks if t["line"] in unrep and t["term"] == "ID"}
-    broken_decl_lines = {t["line"] for t in toks if t["line"] in unrep and t["lexeme"] in DECL_KEYWORDS}
+    def decl_missing_id(ln):
+        lt = [t for t in toks if t["line"] == ln]
+        for idx, tk in enumerate(lt):
+            if tk["lexeme"] in DECL_KEYWORDS:
+                if idx + 1 >= len(lt) or lt[idx + 1]["term"] != "ID":
+                    return True
+                j = idx + 2
+                while j < len(lt) and lt[j]["lexeme"] == ",":
+                    if j + 1 >= len(lt) or lt[j + 1]["term"] != "ID":
+                        return True
+                    j += 2
+        return False
+    broken_decl_lines = {t["line"] for t in toks if t["line"] in unrep and t["lexeme"] in DECL_KEYWORDS and decl_missing_id(t["line"])}
     broken_block_lines = {t["line"] for t in toks if t["line"] in broken and t["lexeme"] in BLOCK_HEADERS} | lexed_lines
     first_broken_decl = min(broken_decl_lines) if broken_decl_lines else None
     first_broken_block = min(broken_block_lines) if broken_block_lines else None
