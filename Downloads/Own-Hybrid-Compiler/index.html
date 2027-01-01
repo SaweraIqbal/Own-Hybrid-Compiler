@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HC~ Compiler</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+ color-scheme:light;
+ --navy:#0B1B32;--navy-2:#0D1E4C;--slate-bar:#26415E;
+ --accent:#a8588f;--accent-soft:#C48CB3;--accent-bg:#f7eaf1;--accent-ink:#86366c;
+ --bg:#f6f3f8;--card:#ffffff;--card-alt:#eef2f8;--line:#d8dfea;
+ --ink:#0B1B32;--dim:#4f6582;--muted:#83A6CE;
+ --ok:#16a34a;--ok-bg:#dcfce7;--ok-ink:#166534;
+ --bad:#dc2626;--bad-bg:#fee2e2;--bad-ink:#991b1b;
+ --shadow:0 1px 3px rgba(11,27,50,.07),0 4px 14px rgba(11,27,50,.04);
+ --mono:Consolas,"SF Mono","Liberation Mono",Menlo,monospace;
+ --sans:Inter,"Segoe UI",system-ui,sans-serif;
+}
+[data-theme="dark"]{
+ color-scheme:dark;
+ --bg:#081222;--card:#0f1d35;--card-alt:#162847;--line:#263c5e;
+ --ink:#e6edf7;--dim:#9fb4d1;--muted:#6e8bb0;
+ --accent:#C48CB3;--accent-soft:#C48CB3;--accent-bg:#2a1d32;--accent-ink:#e9b8d9;
+ --ok-bg:#0d2e1f;--ok-ink:#6ee7b7;--bad-bg:#33151b;--bad-ink:#fca5a5;
+ --shadow:0 2px 10px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+body{margin:0;background:var(--navy);color:var(--ink);font:14px/1.55 var(--sans);display:block;font-variant-numeric:tabular-nums;transition:background .2s,color .2s}
+button,select,input,textarea{font-family:inherit}
+button:active{transform:scale(.985)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ico{width:15px;height:15px;display:inline-block;vertical-align:-2.5px;flex:none}
+
+.splash{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 20% 15%,rgba(196,140,179,.16),transparent 42%),radial-gradient(circle at 85% 80%,rgba(131,166,206,.14),transparent 45%),#0B1B32;background-image:radial-gradient(rgba(131,166,206,.18) 1px,transparent 1px);background-size:20px 20px;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.splash[hidden]{display:none}
+.splash-card{width:min(960px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.45);overflow:hidden}
+.splash-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 26px;background:linear-gradient(135deg,#0B1B32,#0D1E4C);color:#fff;border-bottom:2px solid #C48CB3;flex-wrap:wrap}
+.splash-brand{display:flex;align-items:center;gap:14px}
+.splash-brand h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.splash-brand p{margin:2px 0 0;color:#b7c9e0;font-size:13px}
+.splash-launch{display:inline-flex;align-items:center;gap:8px;background:#C48CB3;color:#0B1B32;border:0;border-radius:999px;padding:10px 22px;font:700 14px var(--sans);cursor:pointer;box-shadow:0 4px 14px rgba(196,140,179,.35)}
+.splash-launch:hover{filter:brightness(1.06)}
+.splash-body{padding:20px 26px 24px}
+.gtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.gtabs button{background:var(--card-alt);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:7px 15px;font:600 12.5px var(--sans);cursor:pointer}
+.gtabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.gpanel{display:grid;gap:12px}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.gbox{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.gbox b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--accent-ink);margin-bottom:6px}
+.gchips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:600 12px var(--mono);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--ink)}
+.ex-btn{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--ink);transition:.15s}
+.ex-btn:hover{border-color:var(--accent);background:var(--accent-bg)}
+.ex-btn b{display:block;font-size:13px;margin-bottom:4px;color:var(--accent-ink)}
+.ex-btn code{font:11.5px/1.45 var(--mono);color:var(--dim);white-space:pre-wrap}
+
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 20px;background:linear-gradient(180deg,#0f2356,#0B1B32);color:#E5C9D7;border-bottom:1px solid rgba(196,140,179,.45);position:sticky;top:0;z-index:30;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.logo{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:800;margin:0;color:#fff;letter-spacing:-.02em}
+.logo span{color:var(--accent-soft)}
+.bar small{color:var(--muted);margin-right:auto;font-size:12px}
+.bar select{width:240px;background:#0B1B32;color:#E5C9D7;border:1px solid #26415E;border-radius:8px;padding:7px 10px;font-size:12.5px}
+.bar button{display:inline-flex;align-items:center;gap:6px;font:600 12.5px var(--sans);border-radius:8px;padding:8px 13px;cursor:pointer;border:1px solid #26415E;background:rgba(255,255,255,.03);color:#E5C9D7;transition:.15s}
+.bar button:hover{background:#26415E;color:#fff}
+#run{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);border:1px solid var(--accent-soft);border-radius:7px;color:#0B1B32;font:700 12px var(--sans);padding:5px 14px;cursor:pointer;margin-left:auto;transition:.15s}
+#run:hover{filter:brightness(1.08);transform:translateY(-0.5px)}
+
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px;background:#26415E;height:min(540px,70vh);min-height:400px}
+.pane{display:flex;flex-direction:column;min-height:0;min-width:0;background:#0B1B32}
+.ph{display:flex;gap:4px;align-items:center;padding:6px 10px;background:#1e3552;color:#E5C9D7;font-size:12px;font-weight:600}
+.ph .file{background:#0B1B32;border-radius:6px 6px 0 0;padding:6px 14px;color:#fff}
+.ph .hint{margin-left:auto;font-weight:400;color:#b7c9e0;font-size:11.5px}
+.ph button{font:600 12px var(--sans);background:none;border:0;border-bottom:2px solid transparent;color:#b7c9e0;padding:6px 11px;cursor:pointer}
+.ph button.on{color:#fff;border-color:var(--accent-soft)}
+.ph .mini-btn{margin-left:4px;border:1px solid #355276;border-radius:6px;padding:3px 9px;font-size:11px;color:#d6e3f3;background:rgba(255,255,255,.04);border-bottom-width:1px}
+.ph .mini-btn:hover{background:#26415E;color:#fff}
+.editor{flex:1;display:flex;min-height:0}
+#gutter{position:relative;margin:0;border:0;border-radius:0;background:#0D1E4C;color:#83A6CE;text-align:right;padding:0;min-width:48px;overflow:hidden;max-height:none;font:13px/21px var(--mono)}
+#gutter-text{position:absolute;top:12px;right:10px;white-space:pre;text-align:right;line-height:21px}
+.code-wrap{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden}
+#highlight,#src{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;border-radius:0;padding:12px;font:13px/21px var(--mono);tab-size:2;white-space:pre}
+#highlight{max-height:none;overflow:hidden;background:#0B1B32;color:#E5E7EB;pointer-events:none}
+#highlight-text{position:absolute;top:12px;left:12px;display:block;width:max-content;white-space:pre;line-height:21px;tab-size:2}
+#src{z-index:1;resize:none;overflow:auto;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:#C48CB3}
+#src::selection{background:#55708d66;color:transparent;-webkit-text-fill-color:transparent}
+.editor .hl-kw-block{color:#C48CB3;font-weight:600}
+.editor .hl-kw-control{color:#B39DDB}
+.editor .hl-kw-statement{color:#8FB8FF}
+.editor .hl-kw-logic{color:#fb923c}
+.editor .hl-type{color:#67e8f9}
+.editor .hl-string{color:#86efac}
+.editor .hl-number{color:#facc15}
+.editor .hl-operator{color:#fb923c}
+.editor .hl-formula{color:#E5E7EB;text-decoration:underline}
+.editor .hl-comment{color:#94a3b8;font-style:italic}
+.editor .hl-variable{color:#E5E7EB}
+
+.out{flex:1;overflow:auto;padding:14px;background:var(--bg);color:var(--ink)}
+.out[hidden]{display:none}
+.out .box{max-height:none}
+.status{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 16px;background:var(--accent-soft);color:#0B1B32;font-size:12px;font-weight:700}
+.status-right{display:flex;gap:16px;align-items:center}
+
+nav#tabs{display:flex;flex-direction:row;flex-wrap:wrap;gap:4px;padding:10px 18px 0;background:var(--navy-2)}
+nav#tabs button{font:600 13px var(--sans);background:transparent;border:0;border-radius:10px 10px 0 0;color:#d8c4d4;padding:10px 16px;cursor:pointer;transition:.15s}
+nav#tabs button:hover{background:#26415E;color:#fff}
+nav#tabs button.on{background:var(--bg);color:var(--ink)}
+
+.page{background:var(--bg);padding:20px 24px 36px;min-height:380px;color:var(--ink)}
+h1{font-size:22px;margin:0;letter-spacing:-.02em}
+h3{font-size:14.5px;margin:20px 0 8px;color:var(--ink);display:flex;align-items:center;gap:8px}
+.note{color:var(--dim);margin:4px 0 12px;font-size:13px}
+#view{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);margin-top:14px}
+
+.subs{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:14px}
+.subs span{color:var(--dim);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin:0 2px 0 8px}
+.subs button,.vbtn{font:600 12.5px var(--sans);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--ink);transition:.15s}
+.subs button:hover,.vbtn:hover{border-color:var(--accent)}
+.subs button.on,.vbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.sum div{display:flex;flex-direction:column-reverse;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 15px;color:var(--dim);font-size:12px;box-shadow:var(--shadow)}
+.sum b{font-size:24px;color:var(--ink);line-height:1.2;margin-bottom:2px}
+.sum div:first-child b{color:var(--accent)}
+
+.box{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+td,th{border-bottom:1px solid var(--line);padding:9px 13px;text-align:left;white-space:nowrap}
+th{position:sticky;top:0;z-index:2;background:var(--card-alt);color:var(--dim);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+td{font-family:var(--mono);color:var(--ink)}
+tbody tr:nth-child(even) td{background:rgba(131,166,206,.04)}
+tr:hover td{background:var(--accent-bg)}
+#err td:first-child{color:var(--bad);font-weight:700}
+
+pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 10px;overflow:auto;max-height:460px;font:12.5px/1.6 var(--mono);color:var(--ink)}
+.bad{color:var(--bad);font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:6px 14px;font-weight:600;font-size:12.5px;margin:0 0 12px}
+.okp{background:var(--ok-bg);color:var(--ok-ink)}
+.badp{background:var(--bad-bg);color:var(--bad-ink)}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.tname{font-weight:700;margin:12px 0 6px}.tname span{font-weight:500;color:var(--dim);font-size:12px;margin-left:8px}
+
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:8px 0 16px}
+.step-card{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:11px 14px}
+.step-card b{display:block;color:var(--ink);font-size:13px;margin-bottom:2px}
+.step-card span{color:var(--dim);font-size:12.5px}
+
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.pcard.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(168,88,143,.25)}
+.pcard-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--card-alt);border-bottom:1px solid var(--line);font:700 12.5px var(--mono);color:var(--ink)}
+.pcard pre{border:0;border-radius:0;background:var(--card);padding:10px 12px;margin:0}
+.kw{color:#7c3aed;font-weight:700}.fn{color:#0284c7;font-weight:600}.str{color:#15803d}.cmt{color:var(--dim);font-style:italic}.rec-hl{color:var(--accent-ink);font-weight:700}
+.badge-rec{background:var(--accent-bg);color:var(--accent-ink);border:1px solid var(--accent-soft);border-radius:999px;padding:1px 8px;font:600 11px var(--sans)}
+.badge-main{background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;border-radius:999px;padding:1px 8px;font:600 11px var(--sans)}
+.badge-cnt{background:var(--card-alt);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:1px 7px;font:600 11px var(--sans);margin-right:4px}
+
+.vframe{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;margin-bottom:14px}
+.vbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--card-alt);border-bottom:1px solid var(--line);font-size:12px;color:var(--dim)}
+.vlegend{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.vlegend span{display:inline-flex;align-items:center;gap:5px;font-weight:500}
+.vlegend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.vscroll{overflow:auto;max-height:580px;background-color:var(--card);background-image:radial-gradient(rgba(131,166,206,.28) 1px,transparent 1px);background-size:16px 16px}
+.rd-node{cursor:pointer}.rd-node:hover rect{stroke-width:2.5}
+
+.td-conflict{background:var(--bad-bg)!important;color:var(--bad-ink)!important;font-weight:700!important}
+.td-accept{background:var(--ok-bg)!important;color:var(--ok-ink)!important;font-weight:700!important}
+.lr-items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;max-height:420px;overflow:auto;padding:2px}
+.icard{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.icard.bad{border-color:#fca5a5}
+.icard-h{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:var(--card-alt);border-bottom:1px solid var(--line);font:700 12px var(--mono);color:var(--ink)}
+.icard.bad .icard-h{background:var(--bad-bg);color:var(--bad-ink)}
+.icard-b{padding:8px 10px;font:11.5px/1.55 var(--mono);color:var(--dim);white-space:pre-wrap}
+.icard-t{padding:6px 10px;border-top:1px dashed var(--line);background:var(--bg);font:11px/1.45 var(--mono);color:var(--dim)}
+.case-box{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px;background:var(--accent-bg);margin:10px 0 14px}
+.case-box.ok{border-left-color:var(--ok);background:var(--ok-bg)}
+.case-box.bad{border-left-color:var(--bad);background:var(--bad-bg)}
+
+.stack-tape-wrap{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 14px;margin:8px 0 12px;overflow-x:auto}
+.stack-tape-hdr{font-size:12px;color:var(--dim);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.stack-tape{display:inline-flex;align-items:stretch;border:2px solid var(--ink);border-radius:6px;overflow:hidden;font:700 12.5px var(--mono);min-height:36px}
+.scell{padding:6px 10px;border-right:1px solid var(--ink);display:flex;align-items:center;justify-content:center;position:relative;min-width:30px;white-space:nowrap}
+.scell:last-child{border-right:0}
+.scell.st{background:var(--card-alt);color:var(--ink)}
+.scell.sym{background:var(--accent-bg);color:var(--accent-ink)}
+.scell.popped{color:var(--muted);background:var(--bg);font-weight:500}
+.scell.popped::after,.scell.popped::before{content:'';position:absolute;left:2px;right:2px;top:50%;height:2px;background:var(--bad)}
+.scell.popped::after{transform:rotate(-24deg)}.scell.popped::before{transform:rotate(24deg)}
+.scell.acc{background:var(--ok-bg);color:var(--ok-ink)}
+
+.split2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:14px}
+.subpanel{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:14px;margin-top:10px}
+.tok-row{cursor:pointer}.tok-row:hover td{background:var(--accent-bg)!important}
+@media(max-width:960px){.work{grid-template-columns:1fr;height:auto}.pane{height:420px}.bar select{width:100%}}
+</style>
+</head>
+<body>
+
+<div class="splash" id="splash">
+ <div class="splash-card">
+  <div class="splash-top">
+   <div class="splash-brand">
+    <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+     <rect width="36" height="36" rx="10" fill="#162847" stroke="#C48CB3" stroke-width="2"/>
+     <circle cx="18" cy="18" r="8" stroke="#C48CB3" stroke-width="2.5"/>
+     <path d="M10 18h4M22 18h4M18 10v4M18 22v4" stroke="#83A6CE" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div>
+     <h2>HC~ Compiler</h2>
+    </div>
+   </div>
+   <button class="splash-launch" id="launchBtn">
+    <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+    Launch Compiler
+   </button>
+  </div>
+  <div class="splash-body">
+   <div class="gtabs" id="gtabs">
+    <button class="on" data-gt="kw">Keywords</button>
+    <button data-gt="op">Operators &amp; Precedence</button>
+    <button data-gt="dl">Delimiters &amp; Types</button>
+    <button data-gt="gr">Grammar (A → α)</button>
+    <button data-gt="ex">Quick Examples</button>
+   </div>
+   <div id="gpanel" class="gpanel"></div>
+  </div>
+ </div>
+</div>
+
+<header class="bar">
+ <div class="logo">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+   <circle cx="12" cy="12" r="8" stroke="#C48CB3" stroke-width="2.6"/>
+   <circle cx="12" cy="12" r="2.5" fill="#83A6CE"/>
+  </svg>
+  HC~ <span>Compiler</span>
+ </div>
+ <span style="margin-right:auto"></span>
+ <button id="guideBtn" title="Language Guide">
+  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+  Guide
+ </button>
+ <button id="gram" title="Full Grammar & Tables">
+  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h14"/></svg>
+  Grammar
+ </button>
+ <select id="pick" aria-label="Sample program"></select>
+ <button id="new" title="New file">New</button>
+ <button id="open" title="Open .hc file">Open</button>
+ <button id="save" title="Save main.hc (Ctrl+S)">Save</button>
+ <input id="file" type="file" accept=".hc,.txt" hidden>
+ <button id="reset" title="Reset current sample">Reset</button>
+ <button id="themeBtn" title="Toggle Light / Dark Theme">
+  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+  <span id="themeLbl">Dark</span>
+ </button>
+</header>
+
+<div class="work">
+ <section class="pane">
+  <div class="ph">
+   <span class="file">main.hc</span>
+   <button class="mini-btn" id="copyCode" title="Copy source code">Copy Code</button>
+   <button id="run" title="Compile &amp; Run (Ctrl + Enter)">
+    <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+    Compile &amp; Run <span style="opacity:.7;font-weight:500;font-size:11px">(Ctrl+Enter)</span>
+   </button>
+  </div>
+  <div class="editor">
+   <pre id="gutter" aria-hidden="true"><span id="gutter-text">1</span></pre>
+   <div class="code-wrap">
+    <pre id="highlight" aria-hidden="true"><span id="highlight-text"></span></pre>
+    <textarea id="src" spellcheck="false" wrap="off" aria-label="HC source"></textarea>
+   </div>
+  </div>
+ </section>
+ <section class="pane">
+  <div class="ph" id="otabs">
+   <button class="on" data-o="oc">Console</button>
+   <button data-o="ot">Token summary</button>
+   <button data-o="os">Symbol table</button>
+   <button class="mini-btn" id="clearOut" style="margin-left:auto">Clear</button>
+   <button class="mini-btn" id="copyOut">Copy Output</button>
+  </div>
+  <div class="out" id="oc">
+   <b>Output</b>
+   <pre id="outp"></pre>
+   <div id="ask" hidden style="margin:0 0 10px">
+    <label for="stdin">Program is waiting for input. Type a value and press Enter.</label>
+    <input id="stdin" autocomplete="off" style="width:100%;margin-top:4px;padding:8px;font:14px var(--mono);border:2px solid var(--accent);border-radius:8px;background:var(--card);color:var(--ink)">
+   </div>
+   <b>Errors</b>
+   <div class="box" id="err"></div>
+  </div>
+  <div class="out" id="ot" hidden><div class="sum" id="sum"></div></div>
+  <div class="out" id="os" hidden><div id="sym"></div></div>
+ </section>
+</div>
+
+<div class="status">
+ <span id="stat">Ready</span>
+ <div class="status-right">
+  <span id="cursorPos">Ln 1, Col 1</span>
+  <span>HC · UTF-8</span>
+ </div>
+</div>
+
+<nav id="tabs" aria-label="Compiler phases"></nav>
+<div class="page">
+ <h1 id="title"></h1>
+ <div id="sub"></div>
+ <main id="view"></main>
+</div>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const table=(head,rows)=>`<div class="box"><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const pre=lines=>`<pre>${esc(lines.join('\n'))}</pre>`, h=t=>`<h3>${t}</h3>`, note=t=>`<p class="note">${t}</p>`;
+const icoOk=`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>`;
+const icoErr=`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>`;
+
+const SOON={
+ 'Code optimization':'Will improve the intermediate code (constant folding, dead code elimination). Not implemented yet.',
+ 'Target code':'Will produce final target machine/assembly code. Not implemented yet.'
+};
+const PH=[
+ ['Lexical analyser',['Tokens','Token DFA','Line-by-line DFA','Whole-code DFA']],
+ ['Syntax analyser',['Recursive descent','LL(1) parser','LR(0)','SLR(1)','CLR(1)','LALR(1)']],
+ ['Semantic analyser',['SDD rules','Annotated parse tree','AST','TAC (Three-Address Code)','Type checks']],
+ ['Intermediate code',['TAC & Triples','Postfix (RPN)','DAG Diagram','Backpatching']],
+ ['Code optimization'],
+ ['Target code'],
+ ['Grammar']
+];
+let info,res,ph=0,sub=['Tokens','Recursive descent','SDD rules','TAC & Triples'],icgTab='Quadruples',full=false,focusMode=false,stageIdx={},ambTab='active',selectedFn=null,treeMode='svg',treeZoom=1;
+const used=()=>new Set(res.ll1Vars||[]);
+
+function applyTheme(t){
+ document.documentElement.setAttribute('data-theme',t);
+ $('themeLbl').textContent=t==='dark'?'Light':'Dark';
+ try{localStorage.setItem('hc-theme',t)}catch(e){}
+}
+applyTheme((()=>{try{return localStorage.getItem('hc-theme')||'light'}catch(e){return 'light'}})());
+$('themeBtn').onclick=()=>applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+
+let guideTab='kw';
+function renderGuide(){
+ const body=$('gpanel');
+ if(guideTab==='kw'){
+  body.innerHTML=`<div class="ggrid">
+   <div class="gbox"><b>Program &amp; Blocks</b><div class="gchips">${['genesis','shuru','khatam','formula','yield'].map(w=>`<span class="chip">${w}</span>`).join('')}</div></div>
+   <div class="gbox"><b>Declarations &amp; Types</b><div class="gchips">${['mix','inert','atom','real','text','state','chain','vacuum'].map(w=>`<span class="chip">${w}</span>`).join('')}</div></div>
+   <div class="gbox"><b>Control Flow</b><div class="gchips">${['agar','tu','warna','jabtak','karo','cycle','from','till','skip','ruko'].map(w=>`<span class="chip">${w}</span>`).join('')}</div></div>
+   <div class="gbox"><b>I/O, State &amp; Built-ins</b><div class="gchips">${['emit','emitln','absorb','hypothesis','boost','decline','on','off','length[]','root[]','absval[]','halt[]'].map(w=>`<span class="chip">${w}</span>`).join('')}</div></div>
+  </div>`;
+ }else if(guideTab==='op'){
+  body.innerHTML=`<div class="ggrid">
+   <div class="gbox"><b>Arithmetic, Assign &amp; Index</b><div class="gchips">${['<~ (assign)','+:','-:','*:','/:','%:','^: (right-assoc)','- (unary)','@ (index)'].map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div></div>
+   <div class="gbox"><b>Relational &amp; Logic</b><div class="gchips">${['==:','!=:','~=: (approx)','<:','<=:','>:','>=:','and','or','not'].map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div></div>
+   <div class="gbox"><b>Precedence Hierarchy (Lowest → Highest)</b><p class="note" style="margin:4px 0 0;font-family:var(--mono)">E (or) → A (and) → C (==: !=: ~=:) → R (&lt;: &lt;=: &gt;: &gt;=:) → S (+: -:) → T (*: /: %:) → U (^: right) → V (unary - not) → F (literals, ids, [E], &lt;| |&gt;)</p></div>
+  </div>`;
+ }else if(guideTab==='dl'){
+  body.innerHTML=`<div class="ggrid">
+   <div class="gbox"><b>Delimiters &amp; Type Brackets</b><div class="gchips">${['~ (stmt end)',': (type)',', (sep)','[ ] (group/call)','-> (return)','<| |> (chain literal)','< > (chain<T, N>)'].map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div></div>
+   <div class="gbox"><b>Comments &amp; Data Types</b><p class="note" style="margin:4px 0 0"><code>##</code> single-line · <code>#[ ... ]#</code> block comment.<br>Types: <b>atom</b> (64-bit int), <b>real</b> (float), <b>text</b> (string), <b>state</b> (on/off), <b>chain&lt;Base, N&gt;</b> (fixed array), <b>vacuum</b> (void return).</p></div>
+  </div>`;
+ }else if(guideTab==='gr'){
+  const rules=(info&&info.g0Prods)?info.g0Prods:[
+   'P → Globals genesis [ ] Block',
+   'Block → shuru Stmts khatam',
+   'Stmt → mix ID MixTail ~ | ID <~ E ~ | If | jabtak E Block | emitln Args ~',
+   'E → E or A | A'
+  ];
+  body.innerHTML=`<div class="gbox"><b>Complete HC Context-Free Grammar (${rules.length} Productions, Textbook A → α Format)</b><pre style="margin-top:8px;max-height:270px">${esc(rules.join('\n'))}</pre></div>`;
+ }else{
+  const exs=[
+   ['Arithmetic & Precedence','genesis[] shuru\n  mix x : atom <~ 10 +: 20 *: 3~\n  emitln x~\nkhatam'],
+   ['If-Else & Modulo','genesis[] shuru\n  mix n : atom <~ 7~\n  agar n %: 2 ==: 0 tu shuru\n    emitln "even"~\n  khatam warna shuru\n    emitln "odd"~\n  khatam\nkhatam'],
+   ['Function & Recursion','formula sq[n : atom] -> atom shuru\n  yield n *: n~\nkhatam\ngenesis[] shuru\n  emitln sq[6]~\nkhatam']
+  ];
+  body.innerHTML=`<div class="ggrid">${exs.map(([t,c],idx)=>`<button class="ex-btn" data-ex="${idx}"><b>${esc(t)} (Click to Load)</b><code>${esc(c)}</code></button>`).join('')}</div>`;
+  body.querySelectorAll('[data-ex]').forEach((b,idx)=>b.onclick=()=>{
+   $('src').value=exs[idx][1];$('splash').hidden=true;lines();run();
+  });
+ }
+}
+$('gtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;guideTab=b.dataset.gt;for(const x of $('gtabs').children)x.classList.toggle('on',x===b);renderGuide()};
+$('launchBtn').onclick=()=>$('splash').hidden=true;
+$('guideBtn').onclick=()=>{renderGuide();$('splash').hidden=false};
+renderGuide();
+
+function highlightPseudo(code){
+ return esc(code).replace(/(\/\/.*)/g,'<span class="cmt">$1</span>').replace(/\b(if|else|return)\b/g,'<span class="kw">$1</span>').replace(/\b(match|error)\b/g,'<span class="fn">$1</span>').replace(/('[^']*')/g,'<span class="str">$1</span>').replace(/(↻[^\n<]*)/g,'<span class="rec-hl">$1</span>');
+}
+function grammarReadySteps(){
+ const cp = (res && res.codePrep) ? res.codePrep : {g0Prods:[],lrNotes:[],lfNotes:[],precLevels:[]};
+ const useFull = full || !cp.g0Prods.length;
+ const lrList = useFull ? info.lrNotes : cp.lrNotes;
+ const lfList = useFull ? info.lfNotes : cp.lfNotes;
+ const prec = (!useFull && cp.precLevels.length) ? cp.precLevels.join(' → ') : 'E → A → C → R → S → T → U → V → F';
+ const g0List = useFull ? (info.g0Prods||[]) : cp.g0Prods;
+
+ const step1 = `<div class="subpanel" style="margin-bottom:12px">
+  <b>Step 1 — Unambiguous Grammar (${useFull?'Full HC Grammar':'Selected Code'})</b>
+  <p class="note">Precedence hierarchy used: <code>${esc(prec)}</code> · ${g0List.length} productions (one per line, <code>A → α</code>).</p>
+  ${table(['#','Production (A → α)'], g0List.map((pr,i)=>[i+1, pr]))}
+ </div>`;
+
+ const step2 = `<div class="subpanel" style="margin-bottom:12px">
+  <b>Step 2 — Left-Recursion Elimination (${useFull?'Full':'Selected Code'})</b>
+  ${lrList.length
+   ? `<p class="note">Immediate left recursion (<code>A → Aα | β</code>) transformed into right-recursive form (<code>A → βA'</code>, <code>A' → αA' | ε</code>):</p>`
+     + table(['#','Non-Terminal','Transformation'], lrList.map((n,i)=>{const [nt,desc]=n.split(':');return [i+1, nt.trim(), (desc||'').trim()]}))
+   : `<p class="pill okp" style="margin-top:8px">${icoOk} 0 left-recursive rules used in this code — no transformation needed.</p>`}
+ </div>`;
+
+ const step3 = `<div class="subpanel" style="margin-bottom:14px">
+  <b>Step 3 — Left Factoring &amp; LL(1) Determinism (${useFull?'Full':'Selected Code'})</b>
+  ${lfList.length
+   ? `<p class="note">Common prefixes factored so every branch has a unique lookahead set (0 LL(1) conflicts):</p>`
+     + table(['#','Non-Terminal','Left-Factoring Step'], lfList.map((n,i)=>{const [nt,desc]=n.split(':');return [i+1, nt.trim(), (desc||'').trim()]}))
+   : `<p class="pill okp" style="margin-top:8px">${icoOk} 0 rules needed left factoring in this code · 0 LL(1) conflicts.</p>`}
+ </div>`;
+
+ return step1 + step2 + step3;
+}
+
+let treeOps=[], treeStep=null, treeTimer=null;
+function paintTree(follow){
+ const cap=$('tstep');if(!cap)return;
+ const k=treeStep??treeOps.length;
+ let last=null;
+ for(const el of $('view').querySelectorAll('[data-o]')){const o=+el.dataset.o;el.style.display=o<=k?'':'none';if(o===k&&el.tagName==='g')last=el}
+ cap.textContent=treeStep===null?`${treeOps.length} steps: press Play`:`Step ${k}/${treeOps.length}${k?': '+treeOps[k-1]:''}`;
+ if(follow&&last)last.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function playTree(cmd){
+ clearInterval(treeTimer);
+ const n=treeOps.length;
+ if(cmd==='all')treeStep=null;
+ else if(cmd==='next')treeStep=Math.min(n,(treeStep??0)+1);
+ else if(cmd==='back')treeStep=Math.max(0,(treeStep??n)-1);
+ else if(cmd==='play'){
+  if(treeStep===null||treeStep>=n)treeStep=0;
+  treeTimer=setInterval(()=>{if(!$('tstep')||treeStep===null||treeStep>=n)return clearInterval(treeTimer);treeStep++;paintTree(true)},550);
+ }
+ paintTree(true);
+}
+function parseTreeSvg(root, mode='bottomup'){
+ if(!root) return note('No parse tree: fix the errors first.');
+ function build(arr,depth=0){
+  const label=arr[0], isLeaf=arr.length===1, isEps=isLeaf && label==='ε';
+  const kids=isLeaf?[]:arr.slice(1).map(c=>build(c,depth+1));
+  return {label,isLeaf,isEps,depth,kids,w:0,x:0,y:0};
+ }
+ const treeRoot=build(root,0);
+ treeOps=[];
+ if(mode==='topdown'){
+  treeRoot.o=treeOps.push('start '+treeRoot.label);
+  (function numberTopDown(n){
+   if(n.isLeaf) return;
+   const step=treeOps.push('expand '+n.label+' → '+n.kids.map(k=>k.label).join(' '));
+   n.kids.forEach(k=>{ k.o=step; });
+   n.kids.forEach(numberTopDown);
+  })(treeRoot);
+ } else {
+  (function number(n){
+   if(n.isEps)return;
+   n.kids.forEach(number);
+   n.o=treeOps.push(n.isLeaf?'shift '+n.label:'reduce '+n.label+' → '+n.kids.map(k=>k.label).join(' '));
+   n.kids.forEach(k=>{if(k.isEps)k.o=n.o});
+  })(treeRoot);
+ }
+ const minLeafW=74, levelH=82, padX=44, padY=38, gapX=18;
+ function measure(n){
+  const selfW=Math.max(minLeafW, n.label.length*9+28);
+  if(!n.kids.length){ n.w=selfW; return n.w; }
+  const kidsW=n.kids.reduce((acc,k)=>acc+measure(k),0)+(n.kids.length-1)*gapX;
+  n.w=Math.max(selfW,kidsW);
+  return n.w;
+ }
+ function layout(n,leftX){
+  n.x=leftX+n.w/2;
+  n.y=padY+n.depth*levelH;
+  if(!n.kids.length) return;
+  const kidsW=n.kids.reduce((acc,k)=>acc+k.w,0)+(n.kids.length-1)*gapX;
+  let cur=leftX+(n.w-kidsW)/2;
+  n.kids.forEach(k=>{ layout(k,cur); cur+=k.w+gapX; });
+ }
+ const totalW=measure(treeRoot)+padX*2;
+ layout(treeRoot,padX);
+ let maxD=0;
+ const walkD=n=>{maxD=Math.max(maxD,n.depth);n.kids.forEach(walkD)};
+ walkD(treeRoot);
+ const totalH=padY*2+maxD*levelH+44;
+ const edges=[], nodes=[];
+ function render(n){
+  n.kids.forEach(k=>{
+   const midY=(n.y+k.y)/2;
+   const edgeStep=mode==='topdown'?k.o:n.o;
+   edges.push(`<path data-o="${edgeStep}" d="M${n.x} ${n.y+15} C${n.x} ${midY}, ${k.x} ${midY}, ${k.x} ${k.y-15}" fill="none" stroke="${k.isEps?'#b7c9e0':'#83A6CE'}" stroke-width="1.6" ${k.isEps?'stroke-dasharray="4,3"':''}/>`);
+   render(k);
+  });
+  const bw=Math.max(44, n.label.length*8.5+22), bh=28;
+  if(n.isEps){
+   nodes.push(`<g data-o="${n.o}" transform="translate(${n.x},${n.y})"><rect x="-15" y="-12" width="30" height="24" rx="12" fill="#f6f3f8" stroke="#b7c9e0"/><text y="4" text-anchor="middle" font-size="12" font-weight="600" fill="#4f6582">ε</text></g>`);
+  } else if(n.isLeaf){
+   nodes.push(`<g data-o="${n.o}" transform="translate(${n.x},${n.y})"><rect x="${-bw/2}" y="${-bh/2}" width="${bw}" height="${bh}" rx="7" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">${esc(n.label)}</text></g>`);
+  } else {
+   const isRoot=n.depth===0;
+   nodes.push(`<g data-o="${n.o}" transform="translate(${n.x},${n.y})"><rect x="${-bw/2}" y="${-bh/2}" width="${bw}" height="${bh}" rx="14" fill="${isRoot?'#a8588f':'#0B1B32'}" stroke="${isRoot?'#86366c':'#0B1B32'}" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${esc(n.label)}</text></g>`);
+  }
+ }
+ render(treeRoot);
+ return `<div class="subs" style="align-items:center;margin-bottom:8px"><button class="vbtn" data-play="play">Play</button><button class="vbtn" data-play="stop">Stop</button><button class="vbtn" data-play="back">Back</button><button class="vbtn" data-play="next">Next</button><button class="vbtn" data-play="all">Show all</button><b id="tstep"></b></div><div class="vframe"><div class="vbar"><div class="vlegend"><span><i style="background:#a8588f"></i>Start (P)</span><span><i style="background:#0B1B32"></i>Non-Terminal</span><span><i style="background:#16a34a"></i>Terminal Token</span><span><i style="background:#b7c9e0"></i>ε</span></div><div style="display:flex;gap:6px;align-items:center"><button class="vbtn" data-tz="-0.15">−</button><span style="font-family:var(--mono)">${Math.round(treeZoom*100)}%</span><button class="vbtn" data-tz="0.15">+</button><button class="vbtn" data-tz="0">Reset</button></div></div><div class="vscroll"><svg data-center-root="1" width="${Math.round(totalW*treeZoom)}" height="${Math.round(totalH*treeZoom)}" viewBox="0 0 ${totalW} ${totalH}" font-family="var(--mono)">${edges.join('')}${nodes.join('')}</svg></div></div>`;
+}
+const outlineTree=n=>n.length>1?`<details open style="margin-left:16px"><summary style="cursor:pointer;font-family:var(--mono);font-weight:600">${esc(n[0])}</summary>${n.slice(1).map(outlineTree).join('')}</details>`:`<div style="margin-left:32px;font-family:var(--mono);color:${n[0]==='ε'?'var(--dim)':'var(--ok)'};font-weight:600">${esc(n[0])}</div>`;
+function parseTreeView(treeData=res.tree, mode='bottomup'){
+ if(!treeData) return note('No parse tree: fix the errors first.');
+ const desc=mode==='topdown'?'Top-down (LL(1)): starts at P, expands non-terminals left-to-right.':'Bottom-up: tokens are leaves, reductions build up to P.';
+ return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px"><span class="note" style="margin:0">${desc}</span><div style="display:flex;gap:6px"><button class="vbtn ${treeMode==='svg'?'on':''}" data-tmode="svg">Visual Tree</button><button class="vbtn ${treeMode==='outline'?'on':''}" data-tmode="outline">Outline View</button></div></div>`+(treeMode==='svg'?parseTreeSvg(treeData, mode):`<div class="box" style="padding:12px">${outlineTree(treeData)}</div>`);
+}
+function rdVisualSvg(){
+ const g=res.rdGraph||{nodes:[],depths:{},counts:{},edges:[],pseudo:{},recursive:[],callTree:[],totalCalls:0,callTreeTruncated:false};
+ const calls=g.callTree&&g.callTree.length?g.callTree:[{id:1,name:'main/genesis',parent:null,depth:0,recursive:false}];
+ const padX=24, padY=20, indentW=28, boxH=34, rowGap=8, rowStep=boxH+rowGap;
+ const posById={}, childrenByParent={}; let maxRight=0;
+ calls.forEach((c,idx)=>{
+  const isMain=c.name==='main/genesis', label=isMain?'genesis()':`${c.name}()`, tag=isMain?'entry':c.recursive?'↻ recursive':'';
+  const numStr=String(c.id), numW=Math.max(24, numStr.length*8+12), labelW=label.length*8.2+16, tagW=tag?tag.length*6.8+18:0;
+  const boxW=Math.max(150, 8+numW+8+labelW+tagW+10), x=padX+c.depth*indentW, y=padY+idx*rowStep;
+  const node={...c,isMain,label,tag,numStr,numW,x,y,w:boxW,h:boxH};
+  posById[c.id]=node;
+  if(c.parent!==null&&c.parent!==undefined)(childrenByParent[c.parent]=childrenByParent[c.parent]||[]).push(node);
+  maxRight=Math.max(maxRight, x+boxW);
+ });
+ const totalW=Math.max(460, Math.ceil(maxRight+padX)), totalH=Math.max(160, padY*2+calls.length*rowStep-rowGap);
+ const svgLines=[];
+ Object.entries(childrenByParent).forEach(([pid,kids])=>{
+  const p=posById[pid]; if(!p||!kids.length)return;
+  const trunkX=p.x+14, startY=p.y+p.h, lastMidY=kids[kids.length-1].y+boxH/2;
+  const trunkHi=!selectedFn||selectedFn===p.name||kids.some(k=>k.name===selectedFn);
+  svgLines.push(`<line x1="${trunkX}" y1="${startY}" x2="${trunkX}" y2="${lastMidY}" stroke="#64748b" stroke-width="1.8" opacity="${trunkHi?'1':'0.25'}"/>`);
+  kids.forEach(k=>{const midY=k.y+boxH/2, kidHi=!selectedFn||selectedFn===p.name||selectedFn===k.name;svgLines.push(`<line x1="${trunkX}" y1="${midY}" x2="${k.x}" y2="${midY}" stroke="#64748b" stroke-width="1.8" opacity="${kidHi?'1':'0.25'}"/>`)});
+ });
+ const svgNodes=calls.map(c=>{
+  const n=posById[c.id], isSel=selectedFn===n.name, isDim=selectedFn&&!isSel;
+  const fill=n.isMain?'#dbeafe':n.recursive?'#f7eaf1':'#ffffff', stroke=isSel?'#a8588f':n.isMain?'#2563eb':n.recursive?'#a8588f':'#0B1B32', numBg=n.isMain?'#2563eb':n.recursive?'#a8588f':'#0B1B32';
+  const textY=n.y+21, badgeX=n.x+7, badgeY=n.y+6, nameX=badgeX+n.numW+9;
+  const tagEl=n.tag?`<text x="${n.x+n.w-10}" y="${textY}" font-size="10.5" font-weight="600" text-anchor="end" fill="${n.isMain?'#1e40af':'#86366c'}">${esc(n.tag)}</text>`:'';
+  return `<g class="rd-node" data-fn="${esc(n.name)}" opacity="${isDim?'0.25':'1'}"><title>${esc(`#${n.id} ${n.label}`)}</title><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${isSel?'2.4':'1.6'}"/><rect x="${badgeX}" y="${badgeY}" width="${n.numW}" height="22" rx="6" fill="${numBg}"/><text x="${badgeX+n.numW/2}" y="${badgeY+15}" font-size="11.5" font-weight="700" text-anchor="middle" fill="#ffffff">${esc(n.numStr)}</text><text x="${nameX}" y="${textY}" font-size="12.5" font-weight="700" text-anchor="start" fill="#0B1B32">${esc(n.label)}</text>${tagEl}</g>`;
+ });
+ return `<div class="vframe"><div class="vbar"><div class="vlegend"><span><i style="background:#2563eb"></i>Entry: genesis()</span><span><i style="background:#0B1B32"></i>Function call</span><span><i style="background:#f7eaf1;border:2px solid #a8588f"></i>Recursive</span></div><div>${selectedFn?`Filtered: <b>${esc(selectedFn)}()</b> <button class="vbtn" data-clear-rd>Show all</button>`:`${calls.length} calls · click a box to highlight`}</div></div><div class="vscroll"><svg width="${totalW}" height="${totalH}" font-family="var(--mono)">${svgLines.join('')}${svgNodes.join('')}</svg></div></div>`;
+}
+function recursiveDescentView(){
+ const g=res.rdGraph||{nodes:[],counts:{},edges:[],pseudo:{},recursive:[]}, recSet=new Set(g.recursive||[]), names=full?Object.keys(info.pseudo):(g.nodes.length?g.nodes:Object.keys(info.pseudo));
+ return h('Grammar Preparation (Steps 1–3)')+grammarReadySteps()+h('Recursive Descent Call Tree (Input-Based)')+rdVisualSvg()+h('Pseudo-Code Functions')
+  +`<div class="cols">${names.map(a=>{const isMain=a==='main/genesis',isRec=recSet.has(a),isSel=selectedFn===a,code=g.pseudo[a]||(info.pseudo[a]||info.code[a]).replace(/(?:\/\/|#) ↻ recursive call/g,''),cnt=g.counts?.[a];return `<div class="pcard ${isSel?'active':''}" id="fn-card-${esc(a)}"><div class="pcard-head"><span>${esc(isMain?'genesis() [main]':a+'()')}</span><div>${cnt?`<span class="badge-cnt">${cnt}×</span>`:''}${isMain?'<span class="badge-main">Entry</span>':isRec?'<span class="badge-rec">↻ Recursive</span>':''}</div></div><pre>${highlightPseudo(code)}</pre></div>`}).join('')}</div>`
+  +h('Step-by-Step Execution Trace')+pre(res.rd);
+}
+
+function stageShell(key, stages){
+ const cur = stageIdx[key] ?? 0;
+ const bar = `<div class="subs" style="margin:0 0 14px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:12px">
+  <button class="vbtn ${!focusMode?'on':''}" data-fmode="all">All Stages</button>
+  <button class="vbtn ${focusMode?'on':''}" data-fmode="focus">Focus Stage</button>
+  <span style="margin-left:6px">${stages.map((s,idx)=>`<button class="vbtn ${focusMode&&cur===idx?'on':''}" data-st="${key}" data-si="${idx}">${idx+1}. ${esc(s.title)}</button>`).join('')}</span>
+ </div>`;
+ if(!focusMode) return bar + stages.map((s,idx)=>`<div class="subpanel" style="margin-bottom:14px">${h(`Stage ${idx+1}: ${s.title}`)}${s.html}</div>`).join('');
+ const s = stages[cur] || stages[0];
+ return bar + `<div class="subpanel">${h(`Stage ${cur+1}: ${s.title}`)}${s.html}</div>`;
+}
+
+function ambTwoTreeSvg(){
+ const tree=(title,sub,nodes,edges)=>`<div class="subpanel" style="margin:0"><b>${title}</b><p class="note">${sub}</p><svg width="260" height="210" viewBox="0 0 260 210" font-family="var(--mono)">${edges.map(([x1,y1,x2,y2])=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#83A6CE" stroke-width="1.6"/>`).join('')}${nodes.map(([x,y,t,leaf])=>`<rect x="${x-22}" y="${y-13}" width="44" height="26" rx="${leaf?7:13}" fill="${leaf?'#ecfdf5':'#0B1B32'}" stroke="${leaf?'#16a34a':'#0B1B32'}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${leaf?'#166534':'#fff'}">${esc(t)}</text>`).join('')}</svg></div>`;
+ const t1=tree('Tree 1: (a +: b) *: c (Wrong Precedence)','Evaluates +: before *:',[[130,24,'E',0],[75,78,'E',0],[130,78,'*:',1],[195,78,'c',1],[35,134,'a',1],[75,134,'+:',1],[115,134,'b',1]],[[130,37,75,65],[130,37,130,65],[130,37,195,65],[75,91,35,121],[75,91,75,121],[75,91,115,121]]);
+ const t2=tree('Tree 2: a +: (b *: c) (Correct Precedence)','Evaluates *: before +:',[[130,24,'E',0],[65,78,'a',1],[130,78,'+:',1],[185,78,'E',0],[145,134,'b',1],[185,134,'*:',1],[225,134,'c',1]],[[130,37,65,65],[130,37,130,65],[130,37,185,65],[185,91,145,121],[185,91,185,121],[185,91,225,121]]);
+ return `<div class="split2">${t1}${t2}</div>`;
+}
+
+function ll1FullParserView(){
+ const u=used(), nts=info.sets.map(s=>s[0]).filter(a=>full||u.has(a));
+ let terms=[...new Set(nts.flatMap(a=>Object.keys(info.table[a])))];
+ if(!full){const seen=new Set([...(res.ll1Terms||[]),...res.tokens.map(t=>t.term),'$']);terms=terms.filter(t=>seen.has(t));}
+ const fired=new Set((res.ll1||[]).map(r=>r[2]));
+ const activeProds=res.activeLl1Prods&&res.activeLl1Prods.length?res.activeLl1Prods:(info.ll1Prods||[]);
+ const shownProds=full?(info.ll1Prods||[]):activeProds;
+ const nullD=(info.nullableDirect||[]).filter(a=>full||u.has(a));
+ const nullI=(info.nullableIndirect||[]).filter(a=>full||u.has(a));
+ const hasConflict=info.conflicts.length>0;
+
+ const s1 = note('Active CFG productions (one production per line, textbook A → α notation) used by the compiled code.')
+  + table(['#','Production (A → α)'], shownProds.map((p,i)=>[i+1,p]));
+
+ const cp = (res && res.codePrep) ? res.codePrep : {g0Prods:[],lrNotes:[],lfNotes:[],precLevels:[]};
+ const lrList = full ? info.lrNotes : cp.lrNotes;
+ const lfList = full ? info.lfNotes : cp.lfNotes;
+ const s2 = `<div class="subs" style="margin:0 0 10px">
+   <button class="vbtn ${ambTab==='active'?'on':''}" data-ambtab="active">Active Code</button>
+   <button class="vbtn ${ambTab==='unamb'?'on':''}" data-ambtab="unamb">Unambiguous Expr</button>
+   <button class="vbtn ${ambTab==='demo'?'on':''}" data-ambtab="demo">Ambiguous Demo (2 Trees)</button>
+  </div>`
+  + (ambTab==='demo'?ambTwoTreeSvg():ambTab==='unamb'?pre([info.ambiguous,'','Fixed via Precedence Hierarchy for Selected Code:',(cp.precLevels.length?cp.precLevels.join(' → '):'E → A → C → R → S → T → U → V → F')])
+    : `<div class="steps-grid">
+      <div class="step-card"><b>Nullable (Direct A → ε)</b><span>${nullD.length?esc(nullD.join(', ')):'None in active code'}</span></div>
+      <div class="step-card"><b>Nullable (Indirect A ⇒* ε)</b><span>${nullI.length?esc(nullI.join(', ')):'None in active code'}</span></div>
+      <div class="step-card"><b>Left Recursion (${full?'Full':'Selected Code'})</b><span>${lrList.length?lrList.length+' rule(s) transformed (A → Aα | β into A → βA\', A\' → αA\' | ε).':'0 left-recursive rules in this code.'}</span></div>
+     </div>` + pre(lrList.length?lrList:['No left-recursive rules used in the compiled code.']));
+
+ const s3 = `<p class="pill ${hasConflict?'badp':'okp'}">${hasConflict?icoErr+' Conflicts: '+esc(info.conflicts.join(', ')):icoOk+' 0 conflicts — '+(lfList.length?lfList.length+' left-factored rule(s)':'0 left-factoring needed')+' & deterministic LL(1).'}</p>`
+  + pre(lfList.length?lfList:['No left factoring needed for the productions used in the compiled code.']);
+
+ const s4 = table(['Variable','FIRST()','FOLLOW()'],info.sets.filter(s=>nts.includes(s[0])).map(([v,fi,fo])=>[v,`{ ${fi.split(' ').join(', ')} }`,`{ ${fo.split(' ').join(', ')} }`]));
+
+ const s5 = note('Green cells indicate productions fired during the current parse.')
+  + `<div class="box"><table><thead><tr><th>M (Variables)</th>${terms.map(t=>`<th>${esc(t)}</th>`).join('')}</tr></thead><tbody>${nts.map(a=>`<tr><td><b>${esc(a)}</b></td>${terms.map(t=>{const cell=info.table[a][t]||'';return `<td class="${cell&&fired.has(cell)?'td-accept':''}">${esc(cell)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+ const s6 = `<p class="pill ${hasConflict?'badp':'okp'}">${hasConflict?icoErr+' LL(1) table has conflicts':icoOk+' 0 conflicts — stack simulation succeeded'}</p>`
+  + table(['Stack','Input','Production'],res.ll1)+(res.truncated?note('Showing the first 700 steps.'):'');
+
+ const s7 = parseTreeView(res.ll1Tree||res.tree, res.ll1Tree?'topdown':'bottomup');
+
+ return stageShell('ll1',[
+  {title:'Code CFG',html:s1},
+  {title:'Null, Left Recursion & Ambiguity',html:s2},
+  {title:'Determinism Check',html:s3},
+  {title:'FIRST & FOLLOW',html:s4},
+  {title:'M[A, a] Parsing Table',html:s5},
+  {title:'Stack Simulator',html:s6},
+  {title:'Parse Tree',html:s7}
+ ]);
+}
+
+let combStep=null, combTimer=null;
+function dfaSvg(T, stepLimit=null){
+ let id=0;const mk=w=>({n:'q'+(++id),kids:[],w,order:0}),root={n:'S0',kids:[],order:0};
+ const kid=(p,l,w)=>{let c=p.kids.find(k=>k[0]==l);if(!c){c=[l,mk(w)];p.kids.push(c)}return c[1]};
+ const kinds=new Set(T.map(t=>t.type)),isWord=s=>/^[a-z]+$/.test(s);
+ T.filter(t=>['Keyword','Operator','Delimiter','Type bracket'].includes(t.type)).forEach(t=>{let p=root;for(const c of t.lexeme)p=kid(p,c,isWord(t.lexeme));p.acc=t.type});
+ const words=n=>n.kids.forEach(([,c])=>{if(c.w&&!c.acc)c.acc='Identifier';words(c)});words(root);
+ if(kinds.has('Identifier')){const n=kid(root,'other letter, _');n.acc='Identifier';n.loop='letter, digit, _'}
+ if(kinds.has('Integer')||kinds.has('Real')){const n=kid(root,'digit');n.acc='Integer';n.loop='digit';if(kinds.has('Real')){const f=kid(kid(n,'.'),'digit');f.acc='Real';f.loop='digit'}}
+ if(kinds.has('String')){const q=kid(root,'"');q.loop='any char except "';kid(q,'"').acc='String'}
+ let leaf=0,deep=0,seq=0;
+ const lay=(n,d)=>{n.d=d;n.order=++seq;deep=Math.max(deep,d);if(!n.kids.length)n.y=76+leaf++*112;else{n.kids.forEach(k=>lay(k[1],d+1));n.y=(n.kids[0][1].y+n.kids.at(-1)[1].y)/2}};
+ lay(root,0);
+ const X=n=>56+n.d*165,out=[],txt=(x,y,s,f)=>`<text x="${x}" y="${y}" font-size="11" font-weight="600" text-anchor="middle" fill="${f||'#0B1B32'}">${esc(s)}</text>`;
+ const walk=n=>{
+  const x=X(n),y=n.y,active=stepLimit===null||n.order<=stepLimit,curNode=stepLimit!==null&&n.order===stepLimit;
+  n.kids.forEach(([l,c])=>{
+   const cAct=stepLimit===null||c.order<=stepLimit;
+   const a=x+19,b=X(c)-21,m=(a+b)/2,labelX=b-(l.length>10?74:44);
+   out.push(`<path d="M${a} ${y}C${m} ${y} ${m} ${c.y} ${b} ${c.y}" fill="none" stroke="${cAct?(curNode||c.order===stepLimit?'#a8588f':'#83A6CE'):'#cbd5e1'}" stroke-width="${cAct?2:1.2}" opacity="${cAct?1:.3}" marker-end="url(#ar)"/>`+`<g opacity="${cAct?1:.3}">`+txt(labelX,c.y-8,l)+`</g>`);
+   walk(c);
+  });
+  if(n.loop)out.push(`<path d="M${x-9} ${y-16}C${x-26} ${y-48} ${x+26} ${y-48} ${x+9} ${y-16}" fill="none" stroke="#4f6582" opacity="${active?1:.3}" marker-end="url(#ar)"/>`+txt(x,y-46,n.loop,'#4f6582'));
+  out.push(`<g opacity="${active?1:.28}"><circle cx="${x}" cy="${y}" r="18" fill="${curNode?'#C48CB3':n.d?'#fff':'#f0dbe6'}" stroke="#0B1B32" stroke-width="1.6"/>`+(n.acc?`<circle cx="${x}" cy="${y}" r="14" fill="none" stroke="#a8588f" stroke-width="2"/>`+txt(x,y+32,n.acc,'#86366c'):'')+txt(x,y+4,n.n)+`</g>`);
+ };
+ walk(root);
+ return {total:seq, html:`<div class="vframe"><div class="vscroll" style="max-height:560px"><svg width="${deep*165+140}" height="${leaf*112+46}" font-family="var(--mono)"><defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#4f6582"/></marker></defs>${out.join('')}</svg></div></div>`};
+}
+function combinedDfaView(){
+ if(!res.tokens.length)return note('No tokens to build Combined DFA.');
+ const d=dfaSvg(res.tokens,combStep);
+ const cur=combStep===null?d.total:Math.min(combStep,d.total);
+ return note('Prefix-merged automaton for the entire program. S0 is start; double ring is an accepting state. Use step controls below to trace or Clear.')
+  +`<div class="subs" style="margin:0 0 12px"><button class="vbtn" data-cd="play">Play</button><button class="vbtn" data-cd="prev">Prev</button><button class="vbtn" data-cd="next">Next</button><button class="vbtn" data-cd="clear">Clear (Reset)</button><button class="vbtn" data-cd="all">Show All</button><span class="note" style="margin:0 0 0 6px"><b>State ${cur}/${d.total}</b></span></div>`
+  +d.html;
+}
+
+let tk=0,at=0,timer;
+function tokenDfa(){
+ const t=res.tokens[tk];if(!t)return note('No tokens.');const s=t.dfa.steps,n=Math.max(...s.map(x=>x[2]))+1;
+ const chars={};s.slice(0,at).forEach(([c,a,b])=>{chars[a+'-'+b]=true});
+ const X=i=>54+i*116,edges=[...new Set(s.map(x=>x[1]+'-'+x[2]))].map(k=>{const[a,b]=k.split('-').map(Number),l=[...new Set(s.filter(x=>x[1]==a&&x[2]==b).map(x=>x[0]))].join(' '),col=chars[k]?'#a8588f':'#83A6CE';
+  return a==b?`<path d="M${X(a)-9} 55C${X(a)-28} 5 ${X(a)+28} 5 ${X(a)+9} 55" fill="none" stroke="${col}" stroke-width="2"/><text x="${X(a)}" y="14" text-anchor="middle">${esc(l)}</text>`:`<line x1="${X(a)+18}" y1="70" x2="${X(b)-18}" y2="70" stroke="${col}" stroke-width="3"/><text x="${(X(a)+X(b))/2}" y="60" text-anchor="middle">${esc(l)}</text>`});
+ const cur=at?s[at-1][2]:0,states=[...Array(n).keys()].map(i=>`<circle cx="${X(i)}" cy="70" r="18" fill="${i==cur?'#C48CB3':'#fff'}" stroke="#0B1B32" stroke-width="1.6"/>${i==t.dfa.accept?`<circle cx="${X(i)}" cy="70" r="14" fill="none" stroke="#a8588f" stroke-width="2"/>`:''}<text x="${X(i)}" y="74" text-anchor="middle">${'q'+i}</text>`);
+ return `<select id="tok" aria-label="Token" style="margin-bottom:10px">${res.tokens.map((x,i)=>`<option value="${i}" ${i==tk?'selected':''}>${i+1}. ${esc(x.lexeme)} (${x.type}, line ${x.line})</option>`).join('')}</select>
+ <p class="subs" style="margin:0 0 10px"><button data-go="-1">Previous</button><button data-go="1">Next</button><button data-go="0">Play</button> <span class="note" style="margin:0 0 0 6px">${at}/${s.length} characters read${at==s.length?': accepted as <b>'+esc(t.type)+'</b>':''}</span></p><div class="vframe"><div class="vscroll"><svg width="${n*116+40}" height="114" font-family="var(--mono)" font-size="12">${edges.join('')}${states.join('')}</svg></div></div>`;
+}
+function buildStackTape(rows){
+ if(!rows||!rows.length)return '';
+ const events=[{val:'0',kind:'st',popped:false}];let alive=[0];
+ for(const [_,inp,act] of rows){
+  if(act.startsWith('shift ')){const m=act.match(/^shift\s+(.+)\s+\(s(\d+)\)$/);if(m){alive.push(events.length);events.push({val:m[1],kind:'sym',popped:false});alive.push(events.length);events.push({val:m[2],kind:'st',popped:false})}}
+  else if(act.startsWith('reduce ')){const m=act.match(/:\s+(\S+)\s+→\s+(.+)$/);if(m){const rhs=m[2].trim(),k=(rhs==='ε'||!rhs)?0:rhs.split(/\s+/).length;for(let i=0;i<k*2&&alive.length>1;i++)events[alive.pop()].popped=true;alive.push(events.length);events.push({val:m[1],kind:'sym',popped:false});const nxtIdx=rows.findIndex(x=>x[2]===act&&x[1]===inp)+1;if(nxtIdx<rows.length){const parts=rows[nxtIdx][0].trim().split(/\s+/),goState=parts[parts.length-1];if(goState){alive.push(events.length);events.push({val:goState,kind:'st',popped:false})}}}}
+  else if(act==='Accept')events.push({val:'Accept',kind:'acc',popped:false});
+ }
+ const shown=events.slice(0,120),cells=shown.map(e=>`<div class="scell ${e.kind}${e.popped?' popped':''}">${esc(e.val)}</div>`).join('');
+ return `<div class="stack-tape-wrap"><div class="stack-tape-hdr"><span><b>Stack Tape:</b> Crossed-out = popped · Plum = symbol · Slate = state</span><span>${events.length>120?`(+${events.length-120} more)`:''}</span></div><div class="stack-tape">${cells}</div></div>`;
+}
+function lrItemGrid(m,showStates){
+ return `<div class="lr-items-grid">${showStates.map(i=>{const lbl=m.stateLabels[i],isBad=m.inadequate.includes(lbl),tr=(m.transitions[i]||[]).map(([sym,_,toLbl])=>`${sym} → ${toLbl}`).join('  |  ');return `<div class="icard ${isBad?'bad':''}"><div class="icard-h"><span>${esc(lbl)}</span>${isBad?'<span class="badge-rec">Inadequate</span>':''}</div><div class="icard-b">${esc(m.items[i].join('\n'))}</div>${tr?`<div class="icard-t">GOTO: ${esc(tr)}</div>`:''}</div>`}).join('')}</div>`;
+}
+function lrTableHtml(m,showStates,terms,nonterms,badSet){
+ const cols=[...terms,...nonterms];
+ const rows=showStates.map(i=>{const lbl=m.stateLabels[i],cells=cols.map(c=>{const key=`${i}|${c}`,v=m.cellActs[key]||'',cls=badSet.has(key)?' class="td-conflict"':v==='Accept'?' class="td-accept"':'';return `<td${cls}>${esc(v)}</td>`}).join('');return `<tr><td><b>${esc(lbl)}</b></td>${cells}</tr>`}).join('');
+ return `<div class="box"><table><thead><tr><th>M (State)</th>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+let showDfa=false;
+function lrDfaSvg(m,ids){
+ const at={},depth={},rows=[],num=l=>m.stateLabels.indexOf(l),shown=new Set(ids),queue=[ids[0]];
+ depth[ids[0]]=0;
+ while(queue.length){const i=queue.shift();for(const t of m.transitions[i]||[]){const j=num(t[2]);if(shown.has(j)&&depth[j]===undefined){depth[j]=depth[i]+1;queue.push(j)}}}
+ for(const i of ids){const d=depth[i]??0;(rows[d]??=[]).push(i);at[i]=[72+d*195,52+(rows[d].length-1)*82]}
+ const W=rows.length*195+60,H=Math.max(...rows.map(r=>r?r.length:0))*82+60;
+ let e='',n='';
+ for(const i of ids){const[x,y]=at[i];
+  for(const t of m.transitions[i]||[]){const j=num(t[2]);if(!shown.has(j))continue;const[a,b]=at[j];
+   e+=i===j?`<path d="M${x-10} ${y-20}C${x-32} ${y-60},${x+32} ${y-60},${x+10} ${y-20}" fill="none" stroke="#4f6582" marker-end="url(#ar)"/><text x="${x}" y="${y-48}" fill="#0B1B32">${esc(t[0])}</text>`
+   :`<path d="M${x+22} ${y}Q${(x+a)/2} ${(y+b)/2-22} ${a-23} ${b}" fill="none" stroke="#83A6CE" marker-end="url(#ar)"/><text x="${x+(a-x)*.55}" y="${y+(b-y)*.55-10}" fill="#0B1B32">${esc(t[0])}</text>`}
+  const bad=m.inadequate.includes(m.stateLabels[i]);
+  n+=`<circle cx="${x}" cy="${y}" r="22" fill="${bad?'#fee2e2':'#fff'}" stroke="${bad?'#dc2626':'#0B1B32'}" stroke-width="1.6"><title>${esc(m.items[i].join('\n'))}</title></circle><text x="${x}" y="${y+4}" font-weight="700" fill="#0B1B32">${esc(m.stateLabels[i])}</text>`}
+ return `<p class="note">Hover any state circle to inspect its LR items. Red = conflict.</p><div class="vframe"><div class="vscroll"><svg width="${W}" height="${H}" font-size="11" font-family="var(--mono)" text-anchor="middle"><defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#4f6582"/></marker></defs>${e}${n}</svg></div></div>`;
+}
+function lrView(k){
+ const useCode=!full&&res.codeLr&&res.codeLr.lr&&res.codeLr.lr[k];
+ const lrSrc=useCode?res.codeLr.lr:res.lr;
+ const li=useCode?res.codeLr.lrInfo:info.lrInfo;
+ const r=lrSrc[k],m=li.meta[k],badSet=new Set(m.badCells);
+ const isLR0=k==='LR(0)',isLALR=k==='LALR(1)',isCLR=k==='CLR(1)',isSLR=k==='SLR(1)';
+ const clrM=li.meta['CLR(1)'],dfaM=isLALR?clrM:m,dfaCount=isLALR?lrSrc['CLR(1)'].states:r.states,hasConflict=r.conflicts>0;
+ let showStates=[...Array(r.states).keys()];
+ if(!full&&!useCode){
+  if(hasConflict){const badIds=[...new Set(m.conflictList.map(c=>c.state))].slice(0,18);showStates=[...new Set([0,1,...badIds])].sort((a,b)=>a-b)}
+  else if(r.usedStates&&r.usedStates.length)showStates=[...new Set([0,1,...r.usedStates])].sort((a,b)=>a-b);
+  else showStates=showStates.slice(0,20);
+ }else if(!full&&useCode&&showStates.length>45){
+  showStates=showStates.slice(0,45);
+ }
+ let terms=li.terms,nonterms=li.nonterms;
+ if(!full&&!useCode){
+  const activeCols=new Set(['$']);
+  showStates.forEach(i=>Object.keys(m.cellActs).forEach(key=>{if(key.startsWith(i+'|'))activeCols.add(key.split('|')[1])}));
+  terms=li.terms.filter(t=>activeCols.has(t));nonterms=li.nonterms.filter(nt=>activeCols.has(nt));
+ }
+ const shownProds=li.productions;
+ const shownFollow=li.follow;
+ const dfaShow=isLALR?(useCode?[...Array(Math.min(dfaCount,45)).keys()]:(full?[...Array(dfaCount).keys()]:[...Array(Math.min(dfaCount,20)).keys()])):showStates;
+
+ const cp = (res && res.codePrep) ? res.codePrep : {g0Prods:[]};
+ const codeGramProds = (!full && cp.g0Prods && cp.g0Prods.length) ? cp.g0Prods : (info.g0Prods||[]);
+ const gramHtml = note(useCode?`Active productions used by the compiled code (${codeGramProds.length} rules, textbook A → α format).`:`Full HC CFG (${codeGramProds.length} rules).`)
+  + table(['#','Production (A → α)'], codeGramProds.map((pr,i)=>[i+1, pr]));
+
+ const augHtml = note(useCode?`Augmented grammar (0: P' → P) generated from the compiled code (${shownProds.length} productions, ${r.states} states).`:`Full HC augmented grammar (0: P' → P).`)
+  + table(['#','Production (A → α)'],shownProds.map(([id,pr])=>['r'+id,pr]))
+  + (isSLR?h(`FOLLOW() Sets for SLR(1) (${useCode?'Selected Code Variables':'All Variables'})`)+table(['Variable','FOLLOW()'],shownFollow.map(([nt,fw])=>[nt,`{ ${fw.join(', ')} }`])):'');
+
+ const itemsHtml = note(`Showing ${dfaShow.length} of ${dfaCount} states (${useCode?'code-scoped DFA':full?'full DFA':'active states'}).`)
+  + lrItemGrid(dfaM,dfaShow)
+  + (isLALR&&m.lalrCase?`<div class="case-box ${m.lalrCase.num===3?'bad':'ok'}"><b>${esc(m.lalrCase.title)}</b><span>${esc(m.lalrCase.reason)}</span>${m.mergedGroups.length?`<div style="margin-top:6px;font:12px var(--mono)">Merged LR(0) cores (${m.mergedGroups.length}): ${esc(m.mergedGroups.slice(0,12).join(' · '))}</div>`:''}</div>`:'');
+
+ const dfaHtml = lrDfaSvg(dfaM,dfaShow);
+ const conflictBanner = `<p class="pill ${hasConflict?'badp':'okp'}">${hasConflict?icoErr+' Not '+k+' Grammar — '+r.conflicts+' conflicting cell(s) in table (SR: '+m.sr+', RR: '+m.rr+')':icoOk+' '+k+' Grammar — '+r.states+' states, 0 conflicts in table'}</p>`
+  + (hasConflict?table(['State','Lookahead','Type','Conflicting Actions'],m.conflictList.slice(0,40).map(c=>[c.label,c.symbol,c.type,c.actions])):'');
+ const tblHtml = conflictBanner + lrTableHtml(m,showStates,terms,nonterms,badSet);
+ const simHtml = hasConflict?note(`Because the ${k} parsing table has SR/RR conflicts, deterministic shift-reduce stack simulation is skipped.`):buildStackTape(r.rows)+table(['State Stack','Input (next 8)','Action'],r.rows);
+ const treeHtml = hasConflict?note('Parse tree skipped due to conflicts in the parsing table.'):parseTreeView();
+
+ if(isLR0){
+  const minInfo = (useCode && res.codeLr.lr0Min) ? res.codeLr.lr0Min : (info.lr0Min || {origStates:r.states,minStates:r.states,mergedGroups:[]});
+  const minHtml = `<div class="steps-grid"><div class="step-card"><b>Original LR(0) States</b><span>${minInfo.origStates} states</span></div><div class="step-card"><b>Minimized DFA States</b><span>${minInfo.minStates} states (via Hopcroft partition refinement)</span></div></div>`
+   + (minInfo.mergedGroups.length?table(['Merged Group','Equivalent States'],minInfo.mergedGroups.map((g,i)=>['G'+(i+1),g.map(x=>'I'+x).join(', ')])):note('No equivalent states merged.'));
+  return stageShell(k,[
+   {title:'Code Grammar (A → α)',html:gramHtml},
+   {title:'Augmented Grammar',html:augHtml},
+   {title:'CLOSURE & GOTO Item Sets',html:itemsHtml},
+   {title:'LR(0) DFA Diagram',html:dfaHtml},
+   {title:'Reduced / Minimized LR(0) DFA',html:minHtml},
+   {title:'ACTION / GOTO Table',html:tblHtml},
+   {title:'Stack Simulator & Parse Tree',html:simHtml+h('Parse Tree (Bottom-Up)')+treeHtml}
+  ]);
+ }
+ return stageShell(k,[
+  {title:'Code & Augmented Grammar',html:gramHtml+h(`Augmented Grammar (0: P' → P)`)+augHtml},
+  {title:'CLOSURE & GOTO Item Sets',html:itemsHtml},
+  {title:'DFA Diagram',html:dfaHtml},
+  {title:'ACTION / GOTO Table',html:tblHtml},
+  {title:'Stack Simulator',html:simHtml},
+  {title:'Parse Tree',html:treeHtml}
+ ]);
+}
+
+const needSdd=()=>note('Fix lexical and syntax errors first, then compile again.');
+function sddRulesView(){
+ const steps=res.sdd?res.sdd.steps:[],usedNo=new Set(steps.map(s=>s[1])),rules=info.sddRules.filter(r=>full||!res.sdd||usedNo.has(r[0]));
+ return h('Attributes')+table(['Attribute','Kind','Meaning'],[['type','synthesized','Data type'],['val','synthesized','Compile-time value'],['node','synthesized','AST node'],['names, list','synthesized','Collected items'],['env, ret, loop','inherited','Scope, return type, loop flag']])
+  +h('HC Operators Semantics')+table(['HC','Usual','Action','Meaning'],info.operators)
+  +h('Productions and Semantic Rules (SDD)')+table(['Rule','Production','Semantic rule'],rules.map(r=>['r'+r[0],r[1],r[2]]))
+  +h('Evaluation Steps for This Program')+(res.sdd?table(['Step','Rule','Production','Semantic rule','Computed values'],steps.slice(0,full?steps.length:200).map(s=>[s[0],'r'+s[1],s[2],s[3],s[4]])):needSdd());
+}
+function sddTreeSvg(root){
+ let x=24,deep=0;const edges=[],nodes=[],cut=t=>t.length>26?t.slice(0,25)+'…':t;
+ const lines=n=>n.label!==undefined&&n.attrs?[n.label,...n.attrs]:[n.label,n.type?'type: '+n.type:'',n.val!=null?'val: '+n.val:''].filter(Boolean);
+ function lay(n,d){
+  deep=Math.max(deep,d);
+  const ls=lines(n).map(String),w=Math.max(54,...ls.map(t=>cut(t).length*7.4+18)),start=x,kids=n.kids.map(k=>lay(k,d+1));
+  let cx;if(kids.length){cx=(kids[0].cx+kids[kids.length-1].cx)/2;x=Math.max(x,cx+w/2+16)}else{cx=start+w/2;x=start+w+16}
+  const y=24+d*98,bh=ls.length*15+12,bad=ls.some(t=>t.includes('error'));
+  kids.forEach(k=>edges.push(`<line x1="${cx}" y1="${y+bh}" x2="${k.cx}" y2="${k.y}" stroke="#83A6CE" stroke-width="1.5"/>`));
+  const tip=[...ls,n.info||'',n.rule?'rule r'+n.rule:'',n.line?'line '+n.line:''].filter(Boolean).join('\n');
+  nodes.push(`<g><title>${esc(tip)}</title><rect x="${cx-w/2}" y="${y}" width="${w}" height="${bh}" rx="8" fill="${bad?'#fee2e2':n.kids.length?'#fff':'#ecfdf5'}" stroke="${bad?'#dc2626':n.kids.length?'#0B1B32':'#16a34a'}" stroke-width="1.5"/>`+ls.map((t,i)=>`<text x="${cx}" y="${y+17+i*15}" text-anchor="middle" font-size="11.5" font-weight="${i?500:700}" fill="${i?'#86366c':'#0B1B32'}">${esc(cut(t))}</text>`).join('')+'</g>');
+  return {cx,y};
+ }
+ lay(root,0);const W=x+24,H=deep*98+108;
+ return `<div class="vframe"><div class="vbar"><span>Plum text = semantic values · red = type error · hover node</span><div><button class="vbtn" data-tz="-0.15">−</button> ${Math.round(treeZoom*100)}% <button class="vbtn" data-tz="0.15">+</button> <button class="vbtn" data-tz="0">Reset</button></div></div><div class="vscroll"><svg width="${W*treeZoom}" height="${H*treeZoom}" viewBox="0 0 ${W} ${H}" font-family="var(--mono)">${edges.join('')}${nodes.join('')}</svg></div></div>`;
+}
+function sddTreeView(kind){if(!res.sdd)return needSdd();return note(kind==='ast'?'Abstract Syntax Tree (AST): delimiters stripped, operators as internal nodes.':'Annotated Parse Tree: grammar symbols with semantic attributes.')+sddTreeSvg(res.sdd[kind])}
+function phase3TacView(){
+ if(!res.icg||!res.icg.tac.length)return needSdd();
+ return h('Three-Address Code (TAC & Quadruples)')+note('Linear intermediate TAC generated from the verified AST (starting at address 100).')+table(['#','Addr','TAC Instruction','Op','Arg1','Arg2','Result'],res.icg.tac.map((t,i)=>[i+1,t.addr,t.tac,t.op,t.arg1,t.arg2,t.res]));
+}
+
+function phase4Kpis(){const g=res.icg;if(!g)return '';return `<div class="sum"><div><b>${g.tac.length}</b>TAC Lines</div><div><b>${g.postfix.length}</b>Postfix Exprs</div><div><b>${g.dagNodes.length}</b>DAG Nodes</div></div>`}
+function dagSvg(nodes){
+ if(!nodes||!nodes.length)return note('No expressions to build DAG.');
+ const depthMap={};
+ function getDepth(id){if(depthMap[id]!==undefined)return depthMap[id];const n=nodes[id];if(!n||n.isLeaf){depthMap[id]=0;return 0}const d1=n.left!=null?getDepth(n.left):0,d2=n.right!=null?getDepth(n.right):0;depthMap[id]=1+Math.max(d1,d2);return depthMap[id]}
+ nodes.forEach(n=>getDepth(n.id));
+ const maxD=Math.max(...Object.values(depthMap),0),byLayer={};
+ nodes.forEach(n=>{(byLayer[maxD-depthMap[n.id]]??=[]).push(n)});
+
+ // Compute exact tag & dynamic non-overlapping X per layer
+ const tagOf=n=>{
+  const vars=n.vars&&n.vars.length?n.vars.join(', '):'';
+  if(n.isLeaf) return (vars&&vars!==n.label)?`[${vars}]`:'';
+  const raw=n.expr||n.label;
+  const exprShort=raw.length>34?raw.slice(0,32)+'…':raw;
+  return vars?`${exprShort} [${vars}]`:exprShort;
+ };
+ const pos={},rowH=104,padX=46,gapX=36;
+ let maxW=520;
+ Object.entries(byLayer).forEach(([ly,arr])=>{
+  let curX=padX;
+  arr.forEach(n=>{
+   const tag=tagOf(n), r=n.isLeaf?17:20;
+   const rightW=tag?(tag.length*7.1+14):0;
+   const cx=curX+r;
+   pos[n.id]={x:cx,y:48+Number(ly)*rowH,tag,r};
+   curX=cx+r+rightW+gapX;
+  });
+  maxW=Math.max(maxW,curX+20);
+ });
+
+ const W=Math.ceil(maxW),H=(maxD+1)*rowH+42,edges=[],boxes=[];
+ nodes.forEach(n=>{
+  const p=pos[n.id];
+  [n.left,n.right].forEach(cid=>{
+   if(cid!=null&&pos[cid]){
+    const c=pos[cid],dx=c.x-p.x,dy=c.y-p.y,len=Math.hypot(dx,dy)||1;
+    const x1=p.x+(dx/len)*p.r,y1=p.y+(dy/len)*p.r,x2=c.x-(dx/len)*c.r,y2=c.y-(dy/len)*c.r;
+    edges.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#64748b" stroke-width="1.7"/>`);
+   }
+  });
+  const vars=n.vars&&n.vars.length?n.vars.join(', '):'';
+  const fullTip=`#${n.id} ${n.expr||n.label}${vars?' ['+vars+']':''}`;
+  if(n.isLeaf){
+   boxes.push(`<g transform="translate(${p.x},${p.y})"><title>${esc(fullTip)}</title><circle r="${p.r}" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.8"/><text y="4" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">${esc(n.label)}</text>${p.tag?`<text x="23" y="4" text-anchor="start" font-size="11.5" font-weight="700" fill="#86366c">${esc(p.tag)}</text>`:''}</g>`);
+  }else{
+   const shared=n.hits>1;
+   boxes.push(`<g transform="translate(${p.x},${p.y})"><title>${esc(fullTip)}</title><circle r="${p.r}" fill="${shared?'#f7eaf1':'#fff'}" stroke="${shared?'#a8588f':'#0B1B32'}" stroke-width="2"/><text y="4" text-anchor="middle" font-size="12" font-weight="700" fill="${shared?'#86366c':'#0B1B32'}">${esc(n.label)}</text>${p.tag?`<rect x="24" y="-11" width="${Math.ceil(p.tag.length*7.1+12)}" height="22" rx="6" fill="var(--card)" stroke="var(--line)" stroke-width="1"/><text x="30" y="4" text-anchor="start" font-size="11.5" font-weight="600" fill="var(--ink)">${esc(p.tag)}</text>`:''}</g>`);
+  }
+ });
+ return `<div class="vframe"><div class="vbar"><div class="vlegend"><span><i style="background:#16a34a"></i>Leaf (Operand)</span><span><i style="background:#0B1B32"></i>Operator Circle</span><span><i style="background:#a8588f"></i>Shared Subexpression (No Repetition)</span></div><span>DAG — No Node Repetition</span></div><div class="vscroll"><svg width="${W}" height="${H}" font-family="var(--mono)">${edges.join('')}${boxes.join('')}</svg></div></div>`;
+}
+function phase4View(stage){
+ if(!res.icg)return phase4Kpis()+needSdd();
+ const g=res.icg;
+ if(stage==='TAC & Triples'){
+  const tabs=['Quadruples','Triples','Indirect Triples','TAC List'];let inner='';
+  if(icgTab==='Quadruples')inner=table(['#','Op','Arg1','Arg2','Result'],g.tac.map((t,i)=>[i+1,t.op,t.arg1,t.arg2,t.res]));
+  else if(icgTab==='Triples')inner=table(['Index','Op','Arg1','Arg2'],g.triples.map(t=>[`(${t.idx})`,t.op,t.arg1,t.arg2]));
+  else if(icgTab==='Indirect Triples')inner=`<div class="split2"><div>${h('Statement Pointer Table')}${table(['Stmt','PTR'],g.indirectPtrs.map(p=>[p.stmt,p.ptr]))}</div><div>${h('Triples Table (Base 100)')}${table(['Loc','Op','Arg1','Arg2'],g.indirectTriples.map(t=>[t.loc,t.op,t.arg1,t.arg2]))}</div></div>`;
+  else inner=table(['Addr','Three-Address Code'],g.tac.map(t=>[t.addr,t.tac]));
+  return phase4Kpis()+`<div class="subs" style="margin:0 0 12px">${tabs.map(t=>`<button class="${icgTab===t?'on':''}" data-icg="${t}">${t}</button>`).join('')}</div>`+inner;
+ }
+ if(stage==='Postfix (RPN)')return phase4Kpis()+h('Postfix Notation (Reverse Polish Notation)')+table(['#','Context','Infix Expression','Postfix (RPN)'],g.postfix.map(p=>[p.idx,p.context,p.infix,p.postfix]));
+ if(stage==='DAG Diagram'){
+  const sharedHtml=g.dagShared.length?h('Merged / Shared Common Subexpressions')+table(['Node ID','Operator','Reuse Count','Attached Variables'],g.dagShared.map(s=>['#'+s.id,s.op,s.hits,s.vars.join(', ')||'—'])):note('No common subexpressions repeated in this program.');
+  return phase4Kpis()+h('Value-Numbered DAG Diagram')+dagSvg(g.dagNodes)+sharedHtml;
+ }
+ return phase4Kpis()+h('Single-Pass Backpatching (makelist, merge, backpatch)')+`<div class="split2"><div class="subpanel"><b>Before Backpatching (Unresolved goto _)</b>${table(['Addr','Instruction'],g.backpatchCode.map(b=>[b.addr,b.before]))}</div><div class="subpanel"><b>After Backpatching (Patched Targets)</b>${table(['Addr','Instruction'],g.backpatchCode.map(b=>[b.addr,b.after]))}</div></div>`+h('Backpatching Operation Trace')+(g.backpatchTrace.length?table(['#','Construct','Operation','Jump List','Target'],g.backpatchTrace.map(t=>[t.step,t.construct,t.op,t.list,t.target])):note('No control-flow branches or loops in this program to backpatch.'));
+}
+
+const grammarPage=()=>h('Reserved Words')+pre([info.words.join('  ')])+h('Operators')+pre([info.ops.join('   ')+'   and  or  not'])+h('Delimiters')+pre([info.delims.join('   ')+'   shuru  khatam'])+views.Grammar()+h('FIRST and FOLLOW')+table(['Variable','FIRST','FOLLOW'],info.sets)+h('LL(1) Table Entries')+table(['Variable','Lookahead','Rule'],Object.entries(info.table).flatMap(([a,row])=>Object.entries(row).map(([t,r])=>[a,t,r])));
+
+const views={
+ 'Tokens':()=>note('Click any token row to jump directly to its Token DFA.')+`<div class="box"><table><thead><tr><th>#</th><th>Lexeme</th><th>Category</th><th>Line</th><th>Column</th></tr></thead><tbody>${res.tokens.map((t,i)=>`<tr class="tok-row" data-jump-tok="${i}"><td>${i+1}</td><td>${esc(t.lexeme)}</td><td>${esc(t.type)}</td><td>${t.line}</td><td>${t.col}</td></tr>`).join('')}</tbody></table></div>`,
+ 'Token DFA':tokenDfa,
+ 'Line-by-line DFA':()=>{const by={};res.tokens.forEach(t=>(by[t.line]=by[t.line]||[]).push(t));return note('One prefix-merged lexical DFA per source line.')+Object.keys(by).map(l=>{const d=dfaSvg(by[l]);return h(`Line ${l}: <code>${esc(res.lines[l-1].trim())}</code> <span class="badge-cnt">${d.total} states</span><span class="badge-cnt">${by[l].length} tokens</span>`)+d.html}).join('')},
+ 'Whole-code DFA':combinedDfaView,
+ 'Recursive descent':recursiveDescentView,
+ 'LL(1) parser':ll1FullParserView,
+ 'LR(0)':()=>lrView('LR(0)'),'SLR(1)':()=>lrView('SLR(1)'),'CLR(1)':()=>lrView('CLR(1)'),'LALR(1)':()=>lrView('LALR(1)'),
+ 'SDD rules':sddRulesView,
+ 'Annotated parse tree':()=>sddTreeView('tree'),
+ 'AST':()=>sddTreeView('ast'),
+ 'TAC (Three-Address Code)':phase3TacView,
+ 'Type checks':()=>{
+  const sem=res.semantic||{errors:[],checks:[],trace:[]},allErr=(res.errors||[]).filter(e=>e[0]==='Semantic');
+  const pill=allErr.length?`<p class="pill badp">${icoErr} Semantic Analysis Failed — ${allErr.length} error(s)</p>`:`<p class="pill okp">${icoOk} Semantic Analysis Passed — all checks OK</p>`;
+  const errHtml=allErr.length?table(['Phase','Line','Column','Message'],allErr):'<p class="note">No semantic errors found.</p>';
+  const traceHtml=(sem.trace&&sem.trace.length)?table(['Line','Construct','Inferred Type','Status'],sem.trace):note('No semantic type checks recorded.');
+  return pill+h('Semantic Errors')+errHtml+h('Inferred Type Trace')+traceHtml;
+ },
+ 'TAC & Triples':()=>phase4View('TAC & Triples'),
+ 'Postfix (RPN)':()=>phase4View('Postfix (RPN)'),
+ 'DAG Diagram':()=>phase4View('DAG Diagram'),
+ 'Backpatching':()=>phase4View('Backpatching'),
+ 'Grammar':()=>h('HC Context-Free Grammar (Textbook A → α Format)')+pre(info.g0Prods||info.layered)+h('Grouped Productions Summary')+table(['Rule','Productions','Meaning'],info.rules)+'<div id="amb"></div>'+h('Step 1: Ambiguity Removal')+note('Ambiguous expression grammar:')+pre([info.ambiguous])+note('Resolved via precedence levels: E → A → C → R → S → T → U → V → F.')+h('Step 2: Left Recursion Removed')+pre([...info.lrNotes,'',...info.noleft])+h('Step 3: Left Factoring')+pre([...info.lfNotes,'',...info.final])+h('Step 4: LL(1) Determinism Check')+note(info.conflicts.length?'Conflicts: '+info.conflicts.join(', '):'0 conflicts — deterministic LL(1) grammar.')
+};
+
+const rank=e=>e[0].startsWith('Syntax')?1:e[0]==='Lexical'?0:2;
+function showErrors(){
+ const lvl=Math.min(ph<PH.length-1?ph:2,2),allSorted=[...res.errors].sort((a,b)=>rank(a)-rank(b));
+ const list=res.errors.filter(e=>rank(e)<=lvl).sort((a,b)=>rank(b)-rank(a));
+ $('err').innerHTML=allSorted.length?table(['Phase','Line','Column','Message'],allSorted):'<p style="padding:10px 12px;margin:0;color:var(--ok-ink)">No errors found.</p>';
+ const cols=[['Name','name'],...(lvl>0?[['Kind','kind']]:[]),...(lvl>1?[['Type','type']]:[]),['Declared line','line'],['Used on lines','uses']];
+ $('sym').innerHTML=res.symbols.map(t=>`<div class="tname">${esc(t.name)}</div>`+(t.entries.length?table(cols.map(c=>c[0]),t.entries.map(s=>cols.map(c=>c[1]=='uses'?s.uses.join(', '):s[c[1]]))):'<p class="note">No names declared here.</p>')).join('');
+ if(ph<3){const n=list.length;$('title').textContent=PH[ph][0]+' '+(n?`(${n} error${n>1?'s':''})`:'(No error)')}
+}
+function draw(){
+ const [name,subs]=PH[ph];$('title').textContent=name;
+ $('tabs').innerHTML=PH.slice(0,-1).map((p,i)=>`<button class="${i==ph?'on':''}" data-p="${i}">${i+1}. ${p[0]}</button>`).join('');
+ const need=['Recursive descent','LL(1) parser','LR(0)','SLR(1)','CLR(1)','LALR(1)'];
+ $('sub').innerHTML=subs?'<div class="subs">'+subs.map(s=>(s=='Recursive descent'?'<span>Top-down</span>':s=='LR(0)'?'<span>Bottom-up</span>':'')+`<button class="${sub[ph]==s?'on':''}" data-s="${s}">${s}</button>`).join('')+(ph===1||ph===2?`<button data-full>${full?'Used rows only':'Show full tables'}</button>`:'')+'</div>':'';
+ const cur=subs?sub[ph]:name;
+ const emptySrc=!$('src').value.trim();$('view').innerHTML=cur=='Grammar'?grammarPage():(SOON[cur]?note(SOON[cur]):(!res||emptySrc)?`<div class="case-box"><b>Please compile first.</b><span>Enter HC code in the editor above and click <b>Compile &amp; Run</b> to inspect ${esc(cur)}.</span></div>`:(need.includes(cur)&&!res.parsed?'<p class="bad">Fix the lexical errors first, then compile again.</p>':views[cur]()));
+ if(res)showErrors();
+ paintTree();
+ const tv=$('view').querySelector('.vscroll svg[data-center-root]');
+ if(tv&&treeStep===null){const sc=tv.closest('.vscroll');if(sc){sc.scrollLeft=Math.max(0,(sc.scrollWidth-sc.clientWidth)/2);sc.scrollTop=0}}
+}
+
+let inputs=[];
+async function run(){
+ clearInterval(treeTimer);clearInterval(combTimer);treeStep=null;combStep=null;
+ try{res=await(await fetch('/compile',{method:'POST',headers:{'X-Input':encodeURIComponent(inputs.map(v=>v+'\n').join(''))},body:$('src').value})).json();
+  if(!$('src').value.trim()){res.errors=[];res.output=''}}
+ catch(e){$('err').innerHTML='<p class="bad" style="padding:10px">Cannot reach the compiler. Keep “python hc.py” running and try again.</p>';return}
+ $('sum').innerHTML=Object.entries(res.summary).map(([k,v])=>`<div><b>${v}</b>${esc(k)}</div>`).join('');
+ $('sym').innerHTML=!res.symbols.some(t=>t.entries.length)?'<p class="note">No symbols declared in this program.</p>':res.symbols.map(t=>`<div class="tname">${esc(t.name)}${t.parent?` <span>parent: ${esc(t.parent)}</span>`:' <span>global</span>'}</div>`+(t.entries.length?table(['Name','Kind','Type','Line','Uses'],t.entries.map(s=>[s.name,s.kind,s.type,s.line,s.uses.join(', ')])):'<p class="note">Empty scope.</p>')).join('');
+ const waiting=!!res.output&&res.output.endsWith('\0');
+ $('outp').textContent=res.output==null?'Not run: fix the errors first.':res.output.replace('\0','');
+ $('ask').hidden=!waiting;$('stdin').value='';if(waiting)$('stdin').focus();
+ draw();
+}
+
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){ph=+b.dataset.p;draw()}};
+$('sub').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)sub[ph]=b.dataset.s;else full=!full;draw()};
+$('run').onclick=()=>{tk=at=0;selectedFn=null;inputs=[];run()};
+$('view').onchange=e=>{if(e.target.id=='tok'){tk=+e.target.value;at=0;draw()}};
+$('view').onclick=e=>{
+ const jt=e.target.closest('[data-jump-tok]');if(jt){tk=+jt.dataset.jumpTok;at=0;sub[0]='Token DFA';draw();return}
+ const cd=e.target.closest('[data-cd]');
+ if(cd){clearInterval(combTimer);const tot=dfaSvg(res.tokens,null).total,act=cd.dataset.cd;if(act==='clear')combStep=0;else if(act==='all')combStep=null;else if(act==='prev')combStep=Math.max(0,(combStep??tot)-1);else if(act==='next')combStep=Math.min(tot,(combStep??0)+1);else if(act==='play'){if(combStep===null||combStep>=tot)combStep=0;combTimer=setInterval(()=>{if(combStep>=tot)return clearInterval(combTimer);combStep++;draw()},450)}draw();return}
+ const fm=e.target.closest('[data-fmode]');if(fm){focusMode=fm.dataset.fmode==='focus';draw();return}
+ const stB=e.target.closest('[data-st]');if(stB){focusMode=true;stageIdx[stB.dataset.st]=+stB.dataset.si;draw();return}
+ const ambB=e.target.closest('[data-ambtab]');if(ambB){ambTab=ambB.dataset.ambtab;draw();return}
+ const icgB=e.target.closest('[data-icg]');if(icgB){icgTab=icgB.dataset.icg;draw();return}
+ if(e.target.closest('[data-dfa]')){showDfa=!showDfa;draw();return}
+ if(e.target.closest('[data-amb]')){ph=PH.length-1;draw();$('amb').scrollIntoView();return}
+ if(e.target.closest('[data-clear-rd]')){selectedFn=null;draw();return}
+ const fnEl=e.target.closest('[data-fn]');if(fnEl){const fn=fnEl.dataset.fn||null;selectedFn=(selectedFn===fn)?null:fn;draw();return}
+ const pl=e.target.closest('[data-play]');if(pl){playTree(pl.dataset.play);return}
+ const tm=e.target.closest('[data-tmode]');if(tm){treeMode=tm.dataset.tmode;draw();return}
+ const tz=e.target.closest('[data-tz]');if(tz){const d=parseFloat(tz.dataset.tz);treeZoom=d===0?1:Math.min(1.8,Math.max(0.45,+(treeZoom+d).toFixed(2)));draw();return}
+ const g=e.target.dataset.go;if(g===undefined)return;clearInterval(timer);const len=res.tokens[tk].dfa.steps.length;
+ if(+g){at=Math.max(0,Math.min(len,at+ +g));draw()}else{at=0;draw();timer=setInterval(()=>{if(at>=len)return clearInterval(timer);at++;draw()},500)}
+};
+
+(async()=>{
+ const r=await(await fetch('/init')).json();info={...r.grammar,samples:r.samples};
+ const keys=Object.keys(info.samples),valid=keys.filter(k=>!k.startsWith('Error')),errs=keys.filter(k=>k.startsWith('Error'));
+ $('pick').innerHTML=`<option value="__mine">My file (main.hc)</option>`+`<optgroup label="Valid Programs (${valid.length})">${valid.map(n=>`<option>${esc(n)}</option>`).join('')}</optgroup>`+`<optgroup label="Error Programs (${errs.length})">${errs.map(n=>`<option>${esc(n)}</option>`).join('')}</optgroup>`;
+ $('pick').selectedIndex=1;
+ ($('pick').onchange=()=>{tk=at=0;selectedFn=null;$('src').value=mine()?draft():info.samples[$('pick').value];inputs=[];lines();run()})();
+ renderGuide();
+})();
+
+const highlightSource=()=>{
+ const code=$('src').value,tokens=[],pattern=/#\[[\s\S]*?(?:\]#|$)|##[^\n]*|"(?:\\[^\n]|[^"\\\n])*"?|\d+\.\d+|\d+|[A-Za-z_]\w*|<=:|>=:|==:|!=:|~=:|~=|[+\-*/%^]:|<~|<=|>=|>:|<:|@|->|<\||\|>|\s+|[\s\S]/g;
+ let match;
+ while((match=pattern.exec(code))!==null){const text=match[0],type=text.startsWith('##')||text.startsWith('#[')?'comment':text[0]==='"'?'string':/^\d/.test(text)?'number':/^[A-Za-z_]/.test(text)?'identifier':/^\s+$/.test(text)?'space':'other';tokens.push({text,type})}
+ const keywords=new Map([...('genesis formula shuru khatam'.split(' ').map(w=>[w,'hl-kw-block'])),...('agar tu warna jabtak karo cycle from till skip ruko'.split(' ').map(w=>[w,'hl-kw-control'])),...('mix inert emit emitln absorb yield boost decline hypothesis'.split(' ').map(w=>[w,'hl-kw-statement'])),...('and or not on off'.split(' ').map(w=>[w,'hl-kw-logic']))]);
+ const dataTypes=new Set('atom real text state vacuum chain'.split(' ')),operators=new Set(['<~','+:','-:','*:','/:','%:','^:','==:','!=:','~=','~=:','<:','<=:','<=','>:','>=:','>=','>','@','->','<|','|>']),formulaNames=new Set(['length','root','absval','halt']);
+ const nextSignificant=[];let next=null;
+ for(let i=tokens.length-1;i>=0;i--){nextSignificant[i]=next;if(tokens[i].type!=='space'&&tokens[i].type!=='comment')next=tokens[i]}
+ for(let i=0;i<tokens.length;i++)if(tokens[i].text==='formula'&&nextSignificant[i]&&nextSignificant[i].type==='identifier')formulaNames.add(nextSignificant[i].text);
+ let html='';
+ for(let i=0;i<tokens.length;i++){
+  const token=tokens[i],text=token.text;let cls='';
+  if(token.type==='comment')cls='hl-comment';else if(token.type==='string')cls='hl-string';else if(token.type==='number')cls='hl-number';
+  else if(token.type==='identifier'){if(keywords.has(text))cls=keywords.get(text);else if(dataTypes.has(text))cls='hl-type';else if(formulaNames.has(text)||(nextSignificant[i]||{}).text==='[')cls='hl-formula';else cls='hl-variable'}
+  else if(operators.has(text))cls='hl-operator';
+  html+=cls?`<span class="${cls}">${esc(text)}</span>`:esc(text);
+ }
+ $('highlight-text').innerHTML=html+'\n';
+};
+const syncEditorScroll=()=>{$('gutter-text').style.transform=`translateY(${$('src').scrollTop*-1}px)`;$('highlight-text').style.transform=`translate(${$('src').scrollLeft*-1}px,${$('src').scrollTop*-1}px)`};
+const updateCursor=()=>{const pos=$('src').selectionStart||0,before=$('src').value.slice(0,pos).split('\n');$('cursorPos').textContent=`Ln ${before.length}, Col ${before[before.length-1].length+1}`};
+const lines=()=>{$('gutter-text').textContent=$('src').value.split('\n').map((_,i)=>i+1).join('\n');highlightSource();syncEditorScroll();updateCursor()};
+$('src').addEventListener('input',lines);$('src').addEventListener('scroll',syncEditorScroll);$('src').addEventListener('click',updateCursor);$('src').addEventListener('keyup',updateCursor);
+$('src').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('run').click()}});
+const openOut=id=>{for(const b of $('otabs').children){if(!b.dataset.o)continue;const on=b.dataset.o===id;b.classList.toggle('on',on);$(b.dataset.o).hidden=!on}};
+$('otabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.o)openOut(b.dataset.o)};
+$('pick').addEventListener('change',()=>{lines();openOut('oc')});
+$('run').addEventListener('click',()=>openOut('oc'));
+$('gram').onclick=()=>{ph=PH.length-1;draw();$('title').scrollIntoView()};
+$('stdin').onkeydown=e=>{if(e.key==='Enter'){inputs.push(e.target.value);run()}};
+$('reset').onclick=()=>$('pick').onchange();
+$('clearOut').onclick=()=>{$('outp').textContent='';$('err').innerHTML=''};
+$('copyCode').onclick=()=>{navigator.clipboard?.writeText($('src').value);$('stat').textContent='Source code copied to clipboard'};
+$('copyOut').onclick=()=>{navigator.clipboard?.writeText($('outp').textContent);$('stat').textContent='Console output copied to clipboard'};
+
+const KEY='hc-main';
+function mine(){return $('pick').value==='__mine'}
+function draft(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}}
+function keep(){try{localStorage.setItem(KEY,$('src').value)}catch(e){}}
+$('src').addEventListener('input',()=>{if(mine())keep()});
+const load=text=>{$('pick').value='__mine';$('src').value=text;keep();$('pick').onchange();openOut('oc')};
+$('new').onclick=()=>{if(!draft()||confirm('Clear My file?'))load('')};
+$('open').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f&&(!draft()||confirm('Replace My file with '+f.name+'?')))load(await f.text())};
+$('save').onclick=()=>{if(mine())keep();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('src').value],{type:'text/plain'}));a.download='main.hc';a.click();URL.revokeObjectURL(a.href)};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$('save').click()}});
+new MutationObserver(()=>{const n=res?res.errors.length:0;$('stat').innerHTML=n?`${icoErr} ${n} error(s) found`:`${icoOk} Compiled successfully`;lines()}).observe($('err'),{childList:true});
+</script>
+</body>
+</html>
