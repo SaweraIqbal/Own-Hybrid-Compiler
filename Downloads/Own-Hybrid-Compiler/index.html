@@ -913,9 +913,9 @@ const views={
 
 const rank=e=>e[0].startsWith('Syntax')?1:e[0]==='Lexical'?0:2;
 function showErrors(){
- const lvl=Math.min(ph<PH.length-1?ph:2,2),allSorted=[...res.errors].sort((a,b)=>rank(a)-rank(b));
- const list=res.errors.filter(e=>rank(e)<=lvl).sort((a,b)=>rank(b)-rank(a));
- $('err').innerHTML=allSorted.length?table(['Phase','Line','Column','Message'],allSorted):'<p style="padding:10px 12px;margin:0;color:var(--ok-ink)">No errors found.</p>';
+ const lvl=Math.min(ph<PH.length-1?ph:2,2),list=res.errors.filter(e=>rank(e)<=lvl).sort((a,b)=>rank(b)-rank(a));
+ const allErrs=[...res.errors].sort((a,b)=>rank(b)-rank(a));
+ $('err').innerHTML=allErrs.length?table(['Phase','Line','Column','Message'],allErrs):'<p style="padding:10px 12px;margin:0;color:var(--ok-ink)">No errors found.</p>';
  const cols=[['Name','name'],...(lvl>0?[['Kind','kind']]:[]),...(lvl>1?[['Type','type']]:[]),['Declared line','line'],['Used on lines','uses']];
  $('sym').innerHTML=res.symbols.map(t=>`<div class="tname">${esc(t.name)}</div>`+(t.entries.length?table(cols.map(c=>c[0]),t.entries.map(s=>cols.map(c=>c[1]=='uses'?s.uses.join(', '):s[c[1]]))):'<p class="note">No names declared here.</p>')).join('');
  if(ph<3){const n=list.length;$('title').textContent=PH[ph][0]+' '+(n?`(${n} error${n>1?'s':''})`:'(No error)')}
